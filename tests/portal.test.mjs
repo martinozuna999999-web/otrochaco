@@ -24,13 +24,19 @@ test('Compilación estática: SEO, noticia y atribución bajo fotografía',()=>{
   fs.copyFileSync(path.join(ROOT,'public/js/richtext.mjs'),path.join(t,'public/js/richtext.mjs'));
   fs.writeFileSync(path.join(t,'package.json'),'{"type":"module"}');
   fs.writeFileSync(path.join(t,'public/data/site.json'),JSON.stringify({settings:{siteUrl:'https://ejemplo.netlify.app',siteName:'OTRO CHACO'},categories:[],banners:[],articles:[{id:'id-1',slug:'nota-local-100',title:'Una noticia de prueba',subtitle:'Bajada de prueba',body:'Texto **informativo** <script>alert(1)</script>',status:'published',image:'https://example.com/foto.jpg',sourceName:'NORTE',sourceUrl:'https://www.diarionorte.com/',showSource:true,authorName:'Periodista',category:'Policiales',publishedAt:'2026-11-11T10:00:00Z',updatedAt:'2026-11-11T10:00:00Z'},{id:'2',slug:'sin-publicar',title:'Borrador',status:'draft'}]}));
-  const result=spawnSync(process.execPath,[path.join(t,'scripts/build.mjs')],{encoding:'utf8'});
+  const result=spawnSync(process.execPath,[path.join(t,'scripts/build.mjs')],{encoding:'utf8',env:{...process.env,CF_PAGES:'1',CF_PAGES_URL:'https://preview.otrochaco.pages.dev'}});
   assert.equal(result.status,0,result.stderr);
   const html=fs.readFileSync(path.join(t,'public/noticias/nota-local-100/index.html'),'utf8');
   assert.match(html,/<title>Una noticia de prueba \| OTRO CHACO<\/title>/);
   assert.match(html,/<figcaption><div class="source"><a href="https:\/\/www.diarionorte.com\/"/);
   assert.match(html,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/);
   assert.match(html,/NewsArticle/);assert.equal(fs.existsSync(path.join(t,'public/noticias/sin-publicar/index.html')),false);
+  assert.ok(html.includes('<link rel="canonical" href="https://otrochaco.com.ar/noticias/nota-local-100/">'));
+  const home=fs.readFileSync(path.join(t,'public/index.html'),'utf8');
+  assert.ok(home.includes('<link rel="canonical" href="https://otrochaco.com.ar/">'));
+  const sitemap=fs.readFileSync(path.join(t,'public/sitemap.xml'),'utf8');
+  assert.ok(sitemap.includes('<loc>https://otrochaco.com.ar/noticias/nota-local-100/</loc>'));
+  assert.ok(!sitemap.includes('.pages.dev')&&!sitemap.includes('.netlify.app'));
   const list=JSON.parse(fs.readFileSync(path.join(t,'public/data/list.json')));assert.equal('body' in list.articles[0],false);
  }finally{fs.rmSync(t,{recursive:true,force:true});}
 });
