@@ -13,7 +13,7 @@ const all=Array.isArray(raw.articles)?raw.articles:[];
 const valid=all.filter(a=>a.status==='published'&&a.id&&/^[a-z0-9-]{1,120}$/.test(a.slug||'')&&a.title&&(!a.expiresAt||[true,'true'].includes(a.permanent)||Date.parse(a.expiresAt)>Date.now()));
 // Canonical production domain, including builds on Pages preview hosts.
 const base='https://otrochaco.com.ar';
-const socialFallback=base+'/images/og-portada.png';
+const socialFallback=base+'/images/og-portada-cuadrada.png';
 const articleUrl=a=>`/noticias/${encodeURIComponent(a.slug)}/`;
 const src=u=>mediaUrl(u,'https://otro-chaco-web.pages.dev',{relative:true})||'/images/placeholder.svg';
 const org={"@context":"https://schema.org","@type":"NewsMediaOrganization","name":S.siteName||'OTRO CHACO',"url":base||undefined};
