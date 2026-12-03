@@ -34,6 +34,10 @@ test('Compilación estática: SEO, noticia y atribución bajo fotografía',()=>{
   assert.ok(html.includes('<link rel="canonical" href="https://otrochaco.com.ar/noticias/nota-local-100/">'));
   const home=fs.readFileSync(path.join(t,'public/index.html'),'utf8');
   assert.ok(home.includes('<link rel="canonical" href="https://otrochaco.com.ar/">'));
+  assert.ok(home.includes('<meta property="og:image" content="https://otrochaco.com.ar/images/og-portada.png">'));
+  assert.ok(html.includes('<meta property="og:image" content="https://example.com/foto.jpg">'));
+  assert.ok(home.includes('<meta property="og:image:width" content="1200">'));
+  assert.ok(fs.existsSync(path.join(ROOT,'public/images/og-portada.png')));
   const sitemap=fs.readFileSync(path.join(t,'public/sitemap.xml'),'utf8');
   assert.ok(sitemap.includes('<loc>https://otrochaco.com.ar/noticias/nota-local-100/</loc>'));
   assert.ok(!sitemap.includes('.pages.dev')&&!sitemap.includes('.netlify.app'));
