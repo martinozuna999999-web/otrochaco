@@ -46,6 +46,7 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
   const boxes=()=>$$('#article-rows [data-bulk-id]');
   const chosen=()=>list.filter(x=>selected.has(String(x.id)));
   let busy=false;
+
   function updateBulk(){
     if(!isSuper)return;
     const visible=boxes();
@@ -142,12 +143,15 @@ async function columnistPanel(){
  const list=$('#profile-list');
  list.innerHTML=profiles.map(x=>'<div class="thread"><b>'+escaped(x.name)+'</b><p>'+escaped(x.bio)+'</p><button class="btn outline small" data-profile="'+escaped(x.id)+'">Editar</button>'+(isAdmin?' <button class="btn red small" data-profile-delete="'+escaped(x.id)+'">Eliminar</button>':'')+'</div>').join('')||'<p class="muted">Todavía no hay columnistas registrados.</p>';
  function edit(x={}){
-  $('#profile-editor').innerHTML='<form id="profile-form" class="form-grid"><h3 class="wide">'+(x.id?'Editar columnista':'Nuevo columnista')+'</h3>'+field('Nombre y apellido','name',x.name,'text','required maxlength="100"')+'<div class="wide">'+textarea('Breve biografía','bio',x.bio,5)+'</div><div class="wide">'+field('Fotografía (URL HTTPS o archivo)','image',x.image,'url','required')+'<input id="profile-file" type="file" accept="image/jpeg,image/png,image/webp"><button id="profile-upload" type="button" class="btn outline small">Subir foto</button><img id="profile-preview" alt="Vista previa" style="width:130px;height:160px;object-fit:cover;margin-top:12px"></div>'+buttons('Guardar columnista')+'</form>';
+  $('#profile-editor').innerHTML='<form id="profile-form" class="form-grid"><h3 class="wide">'+(x.id?'Editar columnista':'Nuevo columnista')+'</h3>'+field('Nombre y apellido','name',x.name,'text','required maxlength="100"')+'<div class="wide">'+textarea('Breve biografía','bio',x.bio,5)+'</div><div class="wide">'+field('Fotografía (URL HTTPS o archivo)','image',x.image,'url','required')+'<input id="profile-file" type="file" accept="image/jpeg,image/png,image/webp"><button id="profile-upload" type="button" class="btn outline small">Subir foto</button><img id="profile-preview" alt="Vista previa" style="width:130px;height:160px;object-fit:cover;margin-top:12px"></div>'+field('Profesión o actividad','profession',x.profession)+field('Instagram','instagram',x.instagram,'url')+field('Facebook','facebook',x.facebook,'url')+field('YouTube','youtube',x.youtube,'url')+field('Sitio web','website',x.website,'url')+'<div class="wide"><h3>Obras y proyectos</h3><div id="works-list"></div><button type="button" class="btn outline" id="work-add">+ Agregar obra o proyecto</button></div>'+buttons('Guardar columnista')+'</form>';
   const form=$('#profile-form'),file=$('#profile-file'),img=$('#profile-preview'),upload=$('#profile-upload');let busy=false;
+  const worksList=$('#works-list');let works=[];try{works=JSON.parse(x.works||'[]');}catch{}if(!Array.isArray(works))works=[];
+  function addWork(w={}){const el=document.createElement('div');el.className='admin-panel';el.innerHTML=field('Título','workTitle',w.title)+textarea('Descripción','workDescription',w.description,3)+field('Portada (URL HTTPS)','workImage',w.image,'url')+field('Enlace de consulta o compra','workUrl',w.url,'url')+'<button type="button" class="btn outline small">Quitar obra</button>';el.querySelector('button').onclick=()=>el.remove();worksList.append(el);}
+  works.forEach(addWork);$('#work-add').onclick=()=>addWork();
   const preview=()=>{const src=mediaUrl(form.elements.image.value);img.hidden=!src;if(src)img.src=src;else img.removeAttribute('src');};
   form.elements.bio.required=true;form.elements.bio.maxLength=1800;form.elements.image.oninput=preview;preview();
   upload.onclick=async()=>{if(!file.files?.[0])return status('Elegí una fotografía.',true);busy=true;upload.disabled=true;try{const r=await uploadArticlePhoto(file.files[0]);form.elements.image.value=r.url;file.value='';preview();status('Foto cargada. Guardá el perfil.');}catch(e){status(e.message,true);}finally{busy=false;upload.disabled=false;}};
-  formInit('#profile-form',async f=>{if(busy||file.files?.length)throw Error('Terminá de subir la fotografía antes de guardar.');await api('columnistSave',{item:{...formObject(f),id:x.id}});await columnistPanel();});
+  formInit('#profile-form',async f=>{if(busy||file.files?.length)throw Error('Terminá de subir la fotografía antes de guardar.');await api('columnistSave',{item:{...formObject(f),id:x.id,works:JSON.stringify([...worksList.children].map(el=>({title:el.querySelector('[name=workTitle]').value,description:el.querySelector('[name=workDescription]').value,image:el.querySelector('[name=workImage]').value,url:el.querySelector('[name=workUrl]').value})).filter(w=>w.title.trim()))}});await columnistPanel();});
   cancel(()=>{$('#profile-editor').replaceChildren();});
  }
  $('#profile-new').onclick=()=>edit();

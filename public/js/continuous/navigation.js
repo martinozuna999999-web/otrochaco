@@ -11,14 +11,14 @@ export function startNavigation(afterPage){
  let seq=0,controller,current=new URL(location.href);
  history.replaceState({...history.state,ncRadio:true,scroll:scrollY},'',location.href);history.scrollRestoration='manual';
  function active(u){document.querySelectorAll('.nav a').forEach(a=>{const x=new URL(a.href);a.classList.toggle('active',x.pathname===u.pathname&&x.search===u.search);});}
- function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'nc8-col2':'nc8')).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).then(()=>{if(root.isConnected&&type==='live')void updateAds(root);}).catch(e=>console.warn('Vista NC:',e));}
+ function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-profile1':(type==='live'||type==='article'?'oc-profile1':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).then(()=>{if(root.isConnected&&type==='live')void updateAds(root);}).catch(e=>console.warn('Vista NC:',e));}
  async function go(target,{pop=false,restore=0}={}){
   const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();document.querySelector('main')?.setAttribute('aria-busy','true');
   try{const r=await fetch(target.pathname+target.search,{signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/html');const next=doc.querySelector('main');if(!next||!doc.querySelector('.site-header'))throw Error('Página no disponible');if(id!==seq)return;
    const root=document.importNode(next,true), sourceBreaking=doc.querySelector('#breaking');
    const breaking=sourceBreaking?document.importNode(sourceBreaking,true):null;
    // Same off-DOM preparation as Info Gran Chaco; keep radio/header mounted.
-   if(type==='home'){const home=await import('./site.js?v=nc8-col2');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(type==='home'){const home=await import('./site.js?v=oc-profile1');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
    if(!pop){history.replaceState({...history.state,scroll:scrollY},'',location.href);history.pushState({ncRadio:true,scroll:0},'',actual(target));}
    document.querySelector('#breaking')?.remove();if(breaking)document.querySelector('.site-header').after(breaking);
    document.querySelector('main').replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));

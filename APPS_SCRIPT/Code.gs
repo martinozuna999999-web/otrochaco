@@ -8,7 +8,7 @@ const NC = {
   sheets: {
     Users:['id','email','name','role','hash','salt','status','createdAt','sessionVer'],
     Articles:['id','slug','title','subtitle','body','image','imageAlt','category','authorId','authorName','status','featured','sourceName','sourceUrl','showSource','origin','importedAt','publishedAt','expiresAt','permanent','createdAt','updatedAt','updatedBy','version','seoDescription','videoUrl','columnistId'],
-    Columnists:['id','name','bio','image','createdAt','updatedAt'],
+    Columnists:['id','name','bio','image','createdAt','updatedAt','profession','instagram','facebook','youtube','website','works'],
     Versions:['id','articleId','version','editorId','snapshot','at'],
     Feeds:['id','name','url','enabled','limitPerDay','lastRun','lastError','lastCount'],
     Categories:['id','name','slug','enabled','sort'],
@@ -192,7 +192,7 @@ function stripText(s){return clip(String(s||'').replace(/<[^>]*>/g,' ').replace(
 /** Mantiene párrafos cuando el RSS entrega contenido HTML. */
 function rssText(s){return clip(String(s||'').replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<\/p\s*>/gi,'\n\n').replace(/<br\s*\/?>/gi,'\n').replace(/<\/h[1-6]\s*>/gi,'\n\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'\"').replace(/&#39;/g,"'").replace(/[ \t]+/g,' ').replace(/\n\s*\n\s*\n+/g,'\n\n').trim(),20000);}
 function columnistsRows(){return ss().getSheetByName('Columnists')?rows('Columnists'):[];}
-function publicColumnist(x){return {id:String(x.id),name:String(x.name||''),bio:String(x.bio||''),image:checkUrl(x.image)};}
+function publicColumnist(x){return {id:String(x.id),name:String(x.name||''),bio:String(x.bio||''),image:checkUrl(x.image),profession:String(x.profession||''),instagram:checkUrl(x.instagram),facebook:checkUrl(x.facebook),youtube:checkUrl(x.youtube),website:checkUrl(x.website),works:String(x.works||'[]')};}
 function columnistsDirectory(articles){
   const published=articles.filter(x=>x.columnistId&&visibleArticle(x,Date.now())).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt));
   const byId=Object.create(null);published.forEach(x=>{(byId[x.columnistId]||(byId[x.columnistId]=[])).push({id:x.id,slug:x.slug,title:x.title,publishedAt:x.publishedAt,updatedAt:x.updatedAt});});
@@ -209,7 +209,9 @@ function columnistAction(p,u){
   }
   const name=clip(d.name,100),bio=clip(d.bio,1800),image=checkUrl(d.image);
   if(name.length<3||name.startsWith('=')||!bio||bio.startsWith('=')||!image)fail('Ingresá nombre, biografía y una fotografía HTTPS válidos.');
-  const x={id:old?.id||uid(),name,bio,image,createdAt:old?.createdAt||iso(),updatedAt:iso()};
+  let works=[];try{works=JSON.parse(d.works??old?.works??'[]');}catch{fail('Obras inválidas.');}if(!Array.isArray(works)||works.length>50)fail('Hasta 50 obras por perfil.');
+  works=works.map(w=>({title:clip(w.title,200),description:clip(w.description,1000),image:checkUrl(w.image),url:checkUrl(w.url)})).filter(w=>w.title);
+  const x={id:old?.id||uid(),name,bio,image,createdAt:old?.createdAt||iso(),updatedAt:iso(),profession:clip(d.profession??old?.profession,150),instagram:checkUrl(d.instagram??old?.instagram),facebook:checkUrl(d.facebook??old?.facebook),youtube:checkUrl(d.youtube??old?.youtube),website:checkUrl(d.website??old?.website),works:JSON.stringify(works)};if(x.works.length>45000)fail('Reducí la extensión de las obras.');
   put('Columnists',x);logAudit(u,'columnist_save','columnist',x.id);return {id:x.id};
 }
 function articleSave(p,u){

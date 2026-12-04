@@ -1,4 +1,4 @@
-import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=nc8-col2';
+import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=oc-profile1';
 import {mediaUrl} from '../media-url.mjs';
 let staticSnapshot=null,staticRequest=null,liveSnapshot=null,liveRequest=null,liveAt=0,staticAt=0;
 function getStatic(){if(staticSnapshot&&Date.now()-staticAt<60000)return Promise.resolve(staticSnapshot);return staticRequest??=fetch('/data/list.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).then(d=>{staticAt=Date.now();return staticSnapshot=d;}).catch(()=>staticSnapshot).finally(()=>staticRequest=null);}
@@ -26,13 +26,13 @@ function render(data){
  articles=(data.articles||[]).filter(a=>a.status==='published'&&(!a.expiresAt||a.permanent===true||a.permanent==='true'||Date.parse(a.expiresAt)>Date.now()));
  const s=data.settings||{},parts=frontParts(articles,data.banners,link,src,section,term);
  const directory=section==='Columnistas';
- if(directory){const profiles=data.columnists||[];parts.grid=columnistsMarkup(profiles,link,src,q.get('autor')||'',term);parts.count=profiles.length;parts.lead='';}
+ if(directory){const profiles=data.columnists||[];parts.grid=columnistsMarkup(profiles,link,src,q.get('autor')||'',term,q.get('pagina'));parts.count=q.get('autor')?profiles.filter(p=>p.id===q.get('autor')).length:profiles.length;parts.lead='';}
  publishHeadlines();
  if(s.about)setText('#page-subtitle',s.about);
  if($('#breaking')){$('#breaking').hidden=!s.breakingText;setText('#breaking-text',s.breakingText||'');}
  setText('#page-title',section||(term?`Resultados de «${q.get('q')}»`:(s.heroTitle||'La actualidad del Chaco, en primer plano')));
- setText('#news-count',parts.count?parts.count+(directory?' columnistas':' publicaciones'):'');
- setText('#list-heading',section|| (term?'Resultados de búsqueda':'Últimas noticias'));
+ setText('#news-count',parts.count?parts.count+(directory?(parts.count===1?' columnista':' columnistas'):' publicaciones'):'');
+ setText('#list-heading',(directory&&q.get('autor')?(data.columnists||[]).find(p=>p.id===q.get('autor'))?.name:section)|| (term?'Resultados de búsqueda':'Últimas noticias'));
  setHtml('#lead-container',parts.lead);setHtml('#news-grid',parts.grid);setHtml('#policiales-grid',parts.police);
  const pg=$('#policiales-grid');if(pg){pg.hidden=!!(section||term);if(pg.previousElementSibling)pg.previousElementSibling.hidden=pg.hidden;}
  if(section){const cta=$('.newsroom-cta');if(cta){cta.href=directory?'/admin/#columnists':'/admin/#articles?category='+encodeURIComponent(section);cta.textContent=directory?'+ Crear columnista':'+ Añadir noticia en '+section;}}
