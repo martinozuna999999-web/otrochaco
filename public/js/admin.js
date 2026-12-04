@@ -40,7 +40,7 @@ async function dashboard(){const d=await api('dashboard');html(`<div class="metr
   $('#resend-sync').onclick=async()=>{const el=$('#sync-result');el.textContent='Enviando actualización…';try{const r=await api('publicationRetry');el.textContent=r.queued?'GitHub aceptó la solicitud. Falta que termine la ejecución y Cloudflare Pages publique.':('GitHub rechazó la solicitud: '+(r.reason||r.error||r.code));}catch(e){el.textContent=e.message;}};
 }
 async function articles(initialFilter='',initialSelection=[]){const [list, cats]=await Promise.all([api('articlesList'),api('categoriesList')]);cache.articles=list;cache.categories=cats;
-  html(`<div class="admin-toolbar"><button class="btn" id="new-article">+ Crear noticia</button>${isSuper?'<button type="button" class="btn red" id="purge-archived">Eliminar todas las archivadas</button>':''}<input id="search-article" class="input" style="max-width:350px" placeholder="Filtrar por título / fuente / categoría"></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo editorial</h2>${isSuper?'<div class="action-row" style="margin-bottom:12px"><button type="button" class="btn outline" id="bulk-archive" disabled>Archivar seleccionadas</button><button type="button" class="btn red" id="bulk-delete" disabled>Eliminar seleccionadas</button><span class="muted" id="bulk-count" aria-live="polite">0 seleccionadas</span></div><p class="muted">Archivá las noticias para retirarlas de portada. Solo las archivadas pueden eliminarse definitivamente.</p>':''}<div class="scroll-x"><table class="data-table"><thead><tr>${isSuper?'<th><input type="checkbox" id="bulk-all" aria-label="Seleccionar todas las noticias visibles" title="Seleccionar todas las visibles"></th>':''}<th>Titular</th><th>Origen</th><th>Sección</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody id="article-rows"></tbody></table></div></div>`);
+  html(`<div class="admin-toolbar"><button class="btn" id="new-article">+ Crear noticia</button>${isSuper?'<button type="button" class="btn red" id="purge-archived">Eliminar todas las archivadas</button>':''}<input id="search-article" class="input" style="max-width:350px" placeholder="Filtrar por título / fuente / categoría"></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo editorial</h2>${isSuper?'<div class="action-row" style="margin-bottom:12px"><button type="button" class="btn outline" id="bulk-archive" disabled>Archivar seleccionadas</button><button type="button" class="btn red" id="bulk-delete" disabled>Eliminar seleccionadas</button><span class="muted" id="bulk-count" aria-live="polite">0 seleccionadas</span></div><p class="muted">Archivar retira las noticias de portada. Eliminar seleccionadas las archiva y borra definitivamente en una sola operación.</p>':''}<div class="scroll-x"><table class="data-table"><thead><tr>${isSuper?'<th><input type="checkbox" id="bulk-all" aria-label="Seleccionar todas las noticias visibles" title="Seleccionar todas las visibles"></th>':''}<th>Titular</th><th>Origen</th><th>Sección</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody id="article-rows"></tbody></table></div></div>`);
   const selected=new Set(initialSelection.map(String));
   const table=()=>{$('#article-rows').innerHTML=list.filter(x=>!$('#search-article').value||[x.title,x.sourceName,x.category].join(' ').toLowerCase().includes($('#search-article').value.toLowerCase())).slice(0,500).map(x=>`<tr>${isSuper?`<td><input type="checkbox" data-bulk-id="${escaped(x.id)}" aria-label="Seleccionar ${escaped(x.title)}" ${selected.has(String(x.id))?'checked':''}></td>`:''}<td><b>${escaped(x.title)}</b><br><small>${escaped(x.authorName)}</small></td><td>${escaped(x.origin==='rss'?x.sourceName:'Original')}</td>${td(x.category)}<td>${statusBadge(x.status)}</td>${td(humanDate(x.updatedAt))}<td><button class="btn small outline" data-edit="${x.id}">Editar</button>${isSuper&&x.status==='archived'?` <button type="button" class="btn small outline" data-permadelete="${escaped(x.id)}">Eliminar definitivamente</button>`:''}</td></tr>`).join('');};
   const boxes=()=>$$('#article-rows [data-bulk-id]');
@@ -52,12 +52,12 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
     const visibleIds=new Set(visible.map(b=>b.dataset.bulkId));
     for(const id of selected)if(!visibleIds.has(id))selected.delete(id);
     const n=chosen().length,archived=chosen().filter(x=>x.status==='archived').length;
-    $('#bulk-count').textContent=n+' seleccionadas';
+    $('#bulk-count').textContent=n+(n===1?' seleccionada':' seleccionadas');
     $('#bulk-all').checked=visible.length>0&&visible.every(b=>b.checked);
     $('#bulk-all').indeterminate=visible.some(b=>b.checked)&&!$('#bulk-all').checked;
     $('#bulk-all').disabled=busy||!visible.length;
     $('#bulk-archive').disabled=busy||!n||archived===n;
-    $('#bulk-delete').disabled=busy||!n||archived!==n;
+    $('#bulk-delete').disabled=busy||!n;
   }
   $('#search-article').value=initialFilter;
   $('#search-article').oninput=()=>{selected.clear();table();updateBulk();};
@@ -67,10 +67,9 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
     $('#bulk-all').onchange=e=>{if(busy)return;boxes().forEach(b=>{b.checked=e.target.checked;if(b.checked)selected.add(b.dataset.bulkId);else selected.delete(b.dataset.bulkId);});updateBulk();};
     async function runBulk(permanent){
       if(busy)return;
-      const items=chosen().filter(x=>permanent?x.status==='archived':x.status!=='archived');
-      if(!items.length||permanent&&items.length!==chosen().length)return;
+      const items=chosen().filter(x=>permanent||x.status!=='archived');
+      if(!items.length)return;
       if(!confirm(permanent?'¿Eliminar DEFINITIVAMENTE '+items.length+' noticias seleccionadas? También se borrarán sus versiones y comentarios. No se puede deshacer.':'¿Archivar '+items.length+' noticias seleccionadas? Se retirarán de la edición pública.'))return;
-      if(permanent&&prompt('Para confirmar, escribí BORRAR SELECCIONADAS:','')!=='BORRAR SELECCIONADAS')return;
       busy=true;
       const panel=$('#article-rows'),filter=$('#search-article').value;
       const controls=$$('#admin-content button, #admin-content input').map(el=>({el,disabled:el.disabled}));
@@ -79,7 +78,11 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
       try{
         for(const item of items){
           if(panel.isConnected)status('Procesando '+(done.length+errors.length+1)+' de '+items.length+' noticias…');
-          try{await api(permanent?'articleDeletePermanent':'articleDelete',{id:item.id});done.push(String(item.id));}
+          try{
+            if(item.status!=='archived')await api('articleDelete',{id:item.id});
+            if(permanent)await api('articleDeletePermanent',{id:item.id});
+            done.push(String(item.id));
+          }
           catch(e){errors.push({id:String(item.id),message:e.message});}
         }
         if(panel.isConnected&&active==='articles'){
