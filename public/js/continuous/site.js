@@ -50,10 +50,17 @@ function render(data){
      sessionStorage.setItem('nc_related_shortcache',JSON.stringify(articles.slice(0,25).map(({id,slug,title,category})=>({id,slug,title,category}))));
    }catch{}
  },true);
- const pending=getLive();
- const snapshot=await getStatic();
+ // Solo el directorio de columnistas evita la caché del navegador y del puente
+ // editorial. Las demás secciones conservan exactamente su estrategia anterior.
+ const directory=section==='Columnistas';
+ const pending=directory
+   ?fetch('/api/news?revisar=1',{cache:'no-store'}).then(async r=>{const v=await r.json();if(!r.ok||!v.ok||!Array.isArray(v.data?.articles)||!Array.isArray(v.data?.columnists))return null;return v.data;}).catch(()=>null)
+   :getLive();
+ const snapshot=directory
+   ?await fetch('/data/list.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).catch(()=>staticSnapshot)
+   :await getStatic();
  if(snapshot)compiled=new Map((snapshot.articles||[]).map(a=>[a.id,a]));
- const initial=liveSnapshot||snapshot;
+ const initial=directory?(Array.isArray(snapshot?.columnists)?snapshot:(Array.isArray(liveSnapshot?.columnists)?liveSnapshot:null)):(liveSnapshot||snapshot);
  if(initial)render(initial);
  else if(!root.querySelector('.lead-card')||section||term)render({articles:[],settings:{},banners:[]});
  // Never replace a populated static page with an unavailable response. Subsequent
