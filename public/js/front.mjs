@@ -7,7 +7,7 @@ export function newsCard(a,link,src,{summary=true}={}){
 export function frontSelection(items){
  const lead=items.find(a=>a.featured===true||a.featured==='true')||items[0];
  if(!lead)return {lead:null,latest:[],secondary:[],remaining:[]};
- const rest=items.filter(a=>a.id!==lead.id),latest=rest.slice(0,5),secondary=rest.slice(5,7),remaining=rest.slice(7);
+ const rest=items.filter(a=>a.id!==lead.id),secondary=rest.slice(0,2),latest=rest.slice(2,7),remaining=rest.slice(7);
  return {lead,latest,secondary,remaining};
 }
 export function frontMarkup(items,link,src){
