@@ -43,12 +43,15 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
   html(`<div class="admin-toolbar"><button class="btn" id="new-article">+ Crear noticia</button>${isSuper?'<button type="button" class="btn red" id="purge-archived">Eliminar todas las archivadas</button>':''}<input id="search-article" class="input" style="max-width:350px" placeholder="Filtrar por título / fuente / categoría"></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo editorial</h2>${isSuper?'<div class="action-row" style="margin-bottom:12px"><button type="button" class="btn outline" id="bulk-archive" disabled>Archivar seleccionadas</button><button type="button" class="btn red" id="bulk-delete" disabled>Eliminar seleccionadas</button><span class="muted" id="bulk-count" aria-live="polite">0 seleccionadas</span></div><p class="muted">Archivá las noticias para retirarlas de portada. Solo las archivadas pueden eliminarse definitivamente.</p>':''}<div class="scroll-x"><table class="data-table"><thead><tr>${isSuper?'<th><input type="checkbox" id="bulk-all" aria-label="Seleccionar todas las noticias visibles" title="Seleccionar todas las visibles"></th>':''}<th>Titular</th><th>Origen</th><th>Sección</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody id="article-rows"></tbody></table></div></div>`);
   const selected=new Set(initialSelection.map(String));
   const table=()=>{$('#article-rows').innerHTML=list.filter(x=>!$('#search-article').value||[x.title,x.sourceName,x.category].join(' ').toLowerCase().includes($('#search-article').value.toLowerCase())).slice(0,500).map(x=>`<tr>${isSuper?`<td><input type="checkbox" data-bulk-id="${escaped(x.id)}" aria-label="Seleccionar ${escaped(x.title)}" ${selected.has(String(x.id))?'checked':''}></td>`:''}<td><b>${escaped(x.title)}</b><br><small>${escaped(x.authorName)}</small></td><td>${escaped(x.origin==='rss'?x.sourceName:'Original')}</td>${td(x.category)}<td>${statusBadge(x.status)}</td>${td(humanDate(x.updatedAt))}<td><button class="btn small outline" data-edit="${x.id}">Editar</button>${isSuper&&x.status==='archived'?` <button type="button" class="btn small outline" data-permadelete="${escaped(x.id)}">Eliminar definitivamente</button>`:''}</td></tr>`).join('');};
-  const boxes=()=>$('#article-rows [data-bulk-id]');
+  const boxes=()=>$$('#article-rows [data-bulk-id]');
   const chosen=()=>list.filter(x=>selected.has(String(x.id)));
   let busy=false;
   function updateBulk(){
     if(!isSuper)return;
-    const visible=boxes(),n=chosen().length,archived=chosen().filter(x=>x.status==='archived').length;
+    const visible=boxes();
+    const visibleIds=new Set(visible.map(b=>b.dataset.bulkId));
+    for(const id of selected)if(!visibleIds.has(id))selected.delete(id);
+    const n=chosen().length,archived=chosen().filter(x=>x.status==='archived').length;
     $('#bulk-count').textContent=n+' seleccionadas';
     $('#bulk-all').checked=visible.length>0&&visible.every(b=>b.checked);
     $('#bulk-all').indeterminate=visible.some(b=>b.checked)&&!$('#bulk-all').checked;
@@ -70,7 +73,7 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
       if(permanent&&prompt('Para confirmar, escribí BORRAR SELECCIONADAS:','')!=='BORRAR SELECCIONADAS')return;
       busy=true;
       const panel=$('#article-rows'),filter=$('#search-article').value;
-      const controls=$('#admin-content button, #admin-content input').map(el=>({el,disabled:el.disabled}));
+      const controls=$$('#admin-content button, #admin-content input').map(el=>({el,disabled:el.disabled}));
       controls.forEach(({el})=>el.disabled=true);updateBulk();
       const done=[],errors=[];
       try{
