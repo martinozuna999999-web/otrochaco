@@ -47,7 +47,7 @@ const encoded = obj => JSON.stringify(obj);
 const lower = s => String(s||'').trim().toLowerCase();
 const slug = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,85);
 let _book=null; const _rowCache={};
-const ss = () => _book||(_book=SpreadsheetApp.openById(prop('OC_SPREADSHEET_ID')));
+const ss = () => _book || (_book = SpreadsheetApp.openById('1SmQ70cBfIrdBDBo2UgWaEk_Ody4kRBlMHdxfSyrRgfQ'));
 const sheet = name => { const sh = ss().getSheetByName(name); if(!sh) fail('No existe la hoja '+name); return sh; };
 function rows(name) {
   if(_rowCache[name]&&['Settings','Users','Categories'].includes(name))return _rowCache[name].map(x=>({...x}));
