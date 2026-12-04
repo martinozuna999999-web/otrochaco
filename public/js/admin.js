@@ -10,7 +10,7 @@ if(!staff){$('#admin-login-message').classList.remove('hide');}else{
   $('#admin-name').textContent=isAdmin?'Hola, administrador':'Hola, periodista';
 }
 $('#admin-logout').addEventListener('click',()=>{logout();location.href='/cuenta.html';});
-const menus=[['dashboard','Resumen'],['articles','Noticias'],['feeds','Fuentes RSS'],['banners','Publicidad'],['categories','Secciones'],['moderation','Comunidad y moderación'],['classifieds','Clasificados'],['polls','Encuestas'],['radio','Radio'],['settings','Ajustes'],['users','Periodistas y cuentas'],['audit','Auditoría']].filter(([k])=>staff&&(isAdmin||['dashboard','articles','feeds'].includes(k))&&(isSuper||!['users','audit'].includes(k)));
+const menus=[['dashboard','Resumen'],['articles','Noticias'],['columnists','Crear columnista'],['columns','Crear columna'],['feeds','Fuentes RSS'],['banners','Publicidad'],['categories','Secciones'],['moderation','Comunidad y moderación'],['classifieds','Clasificados'],['polls','Encuestas'],['radio','Radio'],['settings','Ajustes'],['users','Periodistas y cuentas'],['audit','Auditoría']].filter(([k])=>staff&&(isAdmin||['dashboard','articles','columnists','columns','feeds'].includes(k))&&(isSuper||!['users','audit'].includes(k)));
 let active='dashboard',editing=null,cache={},disposeEditor=()=>{};
 const params=new URLSearchParams(location.hash.split('?')[1]||'');
 const initialPage=location.hash.slice(1).split('?')[0];
@@ -30,7 +30,7 @@ function select(label,name,opts,value){return `<label>${label}<select name="${na
 function buttons(text='Guardar'){return `<div class="wide action-row"><button type="submit" class="btn">${escaped(text)}</button><button type="button" class="btn outline" id="cancel-edit">Cancelar</button></div>`;}
 function cancel(fn){$('#cancel-edit')?.addEventListener('click',fn);}
 async function show(k){disposeEditor();active=k;editing=null;$('#admin-content').onclick=null;bindMenu();heading(menus.find(x=>x[0]===k)?.[1]||'Panel');html('<p class="muted">Cargando…</p>');status('');try{
-  if(k==='dashboard')await dashboard();if(k==='articles')await articles();if(k==='feeds')await feeds();
+  if(k==='dashboard')await dashboard();if(k==='articles')await articles();if(k==='columnists')await columnistPanel();if(k==='columns')await columnsPanel();if(k==='feeds')await feeds();
   if(k==='banners')await banners();if(k==='categories')await categories();if(k==='moderation')await moderation();
   if(k==='classifieds')await classifieds();if(k==='polls')await polls();if(k==='settings')await settings();
   if(k==='radio'){const panel=document.createElement('div');$('#admin-content').replaceChildren(panel);await mountRadioAdmin(panel);}if(k==='users')await users();if(k==='audit')await audit();
@@ -40,7 +40,7 @@ async function dashboard(){const d=await api('dashboard');html(`<div class="metr
   $('#resend-sync').onclick=async()=>{const el=$('#sync-result');el.textContent='Enviando actualización…';try{const r=await api('publicationRetry');el.textContent=r.queued?'GitHub aceptó la solicitud. Falta que termine la ejecución y Cloudflare Pages publique.':('GitHub rechazó la solicitud: '+(r.reason||r.error||r.code));}catch(e){el.textContent=e.message;}};
 }
 async function articles(initialFilter='',initialSelection=[]){const [list, cats]=await Promise.all([api('articlesList'),api('categoriesList')]);cache.articles=list;cache.categories=cats;
-  html(`<div class="admin-toolbar"><button class="btn" id="new-article">+ Crear noticia</button>${isSuper?'<button type="button" class="btn red" id="purge-archived">Eliminar todas las archivadas</button>':''}<input id="search-article" class="input" style="max-width:350px" placeholder="Filtrar por título / fuente / categoría"></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo editorial</h2>${isSuper?'<div class="action-row" style="margin-bottom:12px"><button type="button" class="btn outline" id="bulk-archive" disabled>Archivar seleccionadas</button><button type="button" class="btn red" id="bulk-delete" disabled>Eliminar seleccionadas</button><span class="muted" id="bulk-count" aria-live="polite">0 seleccionadas</span></div><p class="muted">Archivar retira las noticias de portada. Eliminar seleccionadas las archiva y borra definitivamente en una sola operación.</p>':''}<div class="scroll-x"><table class="data-table"><thead><tr>${isSuper?'<th><input type="checkbox" id="bulk-all" aria-label="Seleccionar todas las noticias visibles" title="Seleccionar todas las visibles"></th>':''}<th>Titular</th><th>Origen</th><th>Sección</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody id="article-rows"></tbody></table></div></div>`);
+  html(`<div class="admin-toolbar"><button class="btn" id="new-article">+ Crear noticia</button><button class="btn outline" id="new-columnist">+ Crear columnista</button><button class="btn outline" id="new-column">+ Crear columna</button>${isSuper?'<button type="button" class="btn red" id="purge-archived">Eliminar todas las archivadas</button>':''}<input id="search-article" class="input" style="max-width:350px" placeholder="Filtrar por título / fuente / categoría"></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo editorial</h2>${isSuper?'<div class="action-row" style="margin-bottom:12px"><button type="button" class="btn outline" id="bulk-archive" disabled>Archivar seleccionadas</button><button type="button" class="btn red" id="bulk-delete" disabled>Eliminar seleccionadas</button><span class="muted" id="bulk-count" aria-live="polite">0 seleccionadas</span></div><p class="muted">Archivar retira las noticias de portada. Eliminar seleccionadas las archiva y borra definitivamente en una sola operación.</p>':''}<div class="scroll-x"><table class="data-table"><thead><tr>${isSuper?'<th><input type="checkbox" id="bulk-all" aria-label="Seleccionar todas las noticias visibles" title="Seleccionar todas las visibles"></th>':''}<th>Titular</th><th>Origen</th><th>Sección</th><th>Estado</th><th>Actualizada</th><th>Acciones</th></tr></thead><tbody id="article-rows"></tbody></table></div></div>`);
   const selected=new Set(initialSelection.map(String));
   const table=()=>{$('#article-rows').innerHTML=list.filter(x=>!$('#search-article').value||[x.title,x.sourceName,x.category].join(' ').toLowerCase().includes($('#search-article').value.toLowerCase())).slice(0,500).map(x=>`<tr>${isSuper?`<td><input type="checkbox" data-bulk-id="${escaped(x.id)}" aria-label="Seleccionar ${escaped(x.title)}" ${selected.has(String(x.id))?'checked':''}></td>`:''}<td><b>${escaped(x.title)}</b><br><small>${escaped(x.authorName)}</small></td><td>${escaped(x.origin==='rss'?x.sourceName:'Original')}</td>${td(x.category)}<td>${statusBadge(x.status)}</td>${td(humanDate(x.updatedAt))}<td><button class="btn small outline" data-edit="${x.id}">Editar</button>${isSuper&&x.status==='archived'?` <button type="button" class="btn small outline" data-permadelete="${escaped(x.id)}">Eliminar definitivamente</button>`:''}</td></tr>`).join('');};
   const boxes=()=>$$('#article-rows [data-bulk-id]');
@@ -61,7 +61,7 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
   }
   $('#search-article').value=initialFilter;
   $('#search-article').oninput=()=>{selected.clear();table();updateBulk();};
-  table();updateBulk();$('#new-article').onclick=()=>newsEditor(null,cats);
+  table();updateBulk();$('#new-article').onclick=()=>newsEditor(null,cats);$('#new-columnist').onclick=()=>show('columnists');$('#new-column').onclick=()=>show('columns');
   if(isSuper){
     $('#article-rows').onchange=e=>{const b=e.target.closest('[data-bulk-id]');if(!b||busy)return;if(b.checked)selected.add(b.dataset.bulkId);else selected.delete(b.dataset.bulkId);updateBulk();};
     $('#bulk-all').onchange=e=>{if(busy)return;boxes().forEach(b=>{b.checked=e.target.checked;if(b.checked)selected.add(b.dataset.bulkId);else selected.delete(b.dataset.bulkId);});updateBulk();};
@@ -115,7 +115,7 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
     finally{if(button.isConnected)button.disabled=false;}
   });
   const category=params.get('category');if(category){newsEditor({category,status:'draft',permanent:true,showSource:true,authorName:u.name},cats);params.delete('category');}
-  const editId=params.get('edit');if(editId){try{newsEditor(await api('articleGet',{id:editId}),cats);}catch(e){status(e.message,true);}params.delete('edit');}
+  const editId=params.get('edit');if(editId){try{await openEditorialArticle(await api('articleGet',{id:editId}),cats);}catch(e){status(e.message,true);}params.delete('edit');}
   $('#article-rows').onclick=async e=>{
     const del=e.target.closest('[data-permadelete]');
     if(del){
@@ -132,20 +132,49 @@ async function articles(initialFilter='',initialSelection=[]){const [list, cats]
       return;
     }
     const btn=e.target.closest('[data-edit]');if(!btn)return;
-    try{const x=await api('articleGet',{id:btn.dataset.edit});newsEditor(x,cats);}catch(error){status(error.message,true);}
+    try{const x=await api('articleGet',{id:btn.dataset.edit});await openEditorialArticle(x,cats);}catch(error){status(error.message,true);}
   };
 }
-function newsEditor(x,cats){
+async function openEditorialArticle(x,cats){return newsEditor(x,cats,x.columnistId?await api('columnistsList'):null);}
+async function columnistPanel(){
+ const profiles=await api('columnistsList');
+ html('<div class="admin-panel"><h2>Columnistas del diario</h2><button class="btn" id="profile-new">+ Crear columnista</button><div id="profile-editor"></div><div id="profile-list"></div></div>');
+ const list=$('#profile-list');
+ list.innerHTML=profiles.map(x=>'<div class="thread"><b>'+escaped(x.name)+'</b><p>'+escaped(x.bio)+'</p><button class="btn outline small" data-profile="'+escaped(x.id)+'">Editar</button>'+(isAdmin?' <button class="btn red small" data-profile-delete="'+escaped(x.id)+'">Eliminar</button>':'')+'</div>').join('')||'<p class="muted">Todavía no hay columnistas registrados.</p>';
+ function edit(x={}){
+  $('#profile-editor').innerHTML='<form id="profile-form" class="form-grid"><h3 class="wide">'+(x.id?'Editar columnista':'Nuevo columnista')+'</h3>'+field('Nombre y apellido','name',x.name,'text','required maxlength="100"')+'<div class="wide">'+textarea('Breve biografía','bio',x.bio,5)+'</div><div class="wide">'+field('Fotografía (URL HTTPS o archivo)','image',x.image,'url','required')+'<input id="profile-file" type="file" accept="image/jpeg,image/png,image/webp"><button id="profile-upload" type="button" class="btn outline small">Subir foto</button><img id="profile-preview" alt="Vista previa" style="width:130px;height:160px;object-fit:cover;margin-top:12px"></div>'+buttons('Guardar columnista')+'</form>';
+  const form=$('#profile-form'),file=$('#profile-file'),img=$('#profile-preview'),upload=$('#profile-upload');let busy=false;
+  const preview=()=>{const src=mediaUrl(form.elements.image.value);img.hidden=!src;if(src)img.src=src;else img.removeAttribute('src');};
+  form.elements.bio.required=true;form.elements.bio.maxLength=1800;form.elements.image.oninput=preview;preview();
+  upload.onclick=async()=>{if(!file.files?.[0])return status('Elegí una fotografía.',true);busy=true;upload.disabled=true;try{const r=await uploadArticlePhoto(file.files[0]);form.elements.image.value=r.url;file.value='';preview();status('Foto cargada. Guardá el perfil.');}catch(e){status(e.message,true);}finally{busy=false;upload.disabled=false;}};
+  formInit('#profile-form',async f=>{if(busy||file.files?.length)throw Error('Terminá de subir la fotografía antes de guardar.');await api('columnistSave',{item:{...formObject(f),id:x.id}});await columnistPanel();});
+  cancel(()=>{$('#profile-editor').replaceChildren();});
+ }
+ $('#profile-new').onclick=()=>edit();
+ list.onclick=async e=>{const btn=e.target.closest('[data-profile]'),del=e.target.closest('[data-profile-delete]');if(btn)edit(profiles.find(x=>x.id===btn.dataset.profile));if(del&&confirm('¿Eliminar este perfil? No se borrarán sus publicaciones.')){del.disabled=true;try{await api('columnistDelete',{id:del.dataset.profileDelete});await columnistPanel();status('Perfil eliminado.');}catch(err){status(err.message,true);del.disabled=false;}}};
+ if(!profiles.length)edit();
+}
+async function columnsPanel(){
+ const [profiles,cats,list]=await Promise.all([api('columnistsList'),api('categoriesList'),api('articlesList')]);
+ if(!profiles.length){html('<div class="admin-panel"><p>Registrá primero un columnista.</p><button id="go-profile" class="btn">Crear columnista</button></div>');$('#go-profile').onclick=()=>show('columnists');return;}
+ html('<div class="admin-toolbar"><button id="column-new" class="btn">+ Crear columna</button></div><div id="news-editor"></div><div class="admin-panel"><h2>Archivo de columnas</h2><div id="column-list"></div></div>');
+ $('#column-list').innerHTML=list.filter(x=>x.columnistId).map(x=>'<div class="thread"><b>'+escaped(x.title)+'</b><p>'+escaped(x.authorName)+' · '+statusBadge(x.status)+'</p><button class="btn outline small" data-column="'+escaped(x.id)+'">Editar</button>'+(isSuper&&x.status==='archived'?' <button class="btn red small" data-column-delete="'+escaped(x.id)+'">Eliminar definitivamente</button>':'')+'</div>').join('')||'<p class="muted">Todavía no hay columnas.</p>';
+ $('#column-list').onclick=async e=>{const btn=e.target.closest('[data-column]'),del=e.target.closest('[data-column-delete]');try{if(btn)newsEditor(await api('articleGet',{id:btn.dataset.column}),cats,profiles);if(del&&confirm('¿Eliminar definitivamente esta columna?')){await api('articleDeletePermanent',{id:del.dataset.columnDelete});await columnsPanel();status('Columna eliminada.');}}catch(err){status(err.message,true);}};
+ $('#column-new').onclick=()=>newsEditor(null,cats,profiles);newsEditor(null,cats,profiles);
+}
+function newsEditor(x,cats,profiles=null){
   disposeEditor();
   editing=x?.id?x:null;
   const d=x||{title:'',subtitle:'',body:'',image:'',imageAlt:'',category:'Actualidad',status:'draft',featured:false,permanent:true,showSource:true,sourceName:'',sourceUrl:'',videoUrl:'',authorName:u.name};
+  const columnMode=Array.isArray(profiles);
+  if(columnMode){d.category='Opinión';d.permanent=true;d.showSource=false;}
   const categories=[...new Set(['Actualidad',...cats.map(a=>a.name),'Policiales','Política','Economía','Sociedad','Cultura','Deportes'])];
-  $('#news-editor').innerHTML=`<div class="admin-panel"><div class="admin-toolbar"><h2>${editing?'Editar noticia':'Nueva noticia'} · Redacción rápida</h2><span class="muted">El editor queda abierto mientras trabajás.</span></div><form id="news-form">
+  $('#news-editor').innerHTML=`<div class="admin-panel"><div class="admin-toolbar"><h2>${columnMode?(editing?'Editar columna':'Nueva columna'):(editing?'Editar noticia':'Nueva noticia')} · Redacción rápida</h2><span class="muted">El editor queda abierto mientras trabajás.</span></div><form id="news-form">
   <div class="editor-quick-actions"><button type="button" id="save-draft" class="btn outline">Guardar borrador</button><button type="button" id="publish-now" class="btn">Publicar</button><button type="button" id="publish-next" class="btn red">Publicar y crear otra +</button><button type="button" id="toggle-preview" class="btn outline">Vista previa</button><button type="button" id="editor-exit" class="btn outline">Cerrar editor</button></div>
   <div class="editor-layout"><div class="form-grid">
-  <div class="wide">${field('Titular de la noticia','title',d.title,'text','required maxlength="220" placeholder="Escribí el título"')}</div>
+  <div class="wide">${field(columnMode?'Título de la columna':'Titular de la noticia','title',d.title,'text','required maxlength="220" placeholder="Escribí el título"')}</div>
   <div class="wide">${textarea('Bajada / resumen','subtitle',d.subtitle,2)}</div>
-  ${select('Sección','category',categories,d.category||'Actualidad')}${field('Autor visible','authorName',d.authorName||u.name)}
+  ${columnMode?'<input type="hidden" name="category" value="Opinión">'+select('Columnista','columnistId',[['','Seleccioná un columnista'],...profiles.map(p=>[p.id,p.name])],d.columnistId||''):select('Sección','category',categories,d.category||'Actualidad')+field('Autor visible','authorName',d.authorName||u.name)}
   <div class="wide"><label>Fotografía principal (seleccioná un archivo o pegá una URL)</label><input name="image" class="input" type="url" value="${escaped(stripFrame(d.image))}" placeholder="https://..."><div class="action-row"><input id="article-image-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Elegir fotografía"><button type="button" class="btn small outline" id="upload-image">Subir foto</button></div><details class="nc-photo-frame" id="photo-frame" open><summary>Vista previa de portada · ajustar encuadre</summary><div class="nc-photo-frame-preview"><img id="frame-preview" alt="Vista previa del encuadre de portada" hidden><span id="frame-category" class="eyebrow">Actualidad</span></div><strong id="frame-title">Título de la noticia</strong><p class="rte-hint">Este marco tiene la misma proporción que la fotografía destacada de portada. El archivo original se conserva.</p><div class="nc-photo-frame-controls"><label>Modo <select id="frame-mode"><option value="cover">Llenar el marco</option><option value="contain">Mostrar foto completa</option></select></label><label>Horizontal <input id="frame-x" type="range" min="0" max="100" value="50" aria-label="Posición horizontal"></label><label>Vertical <input id="frame-y" type="range" min="0" max="100" value="50" aria-label="Posición vertical"></label><button type="button" class="btn small outline" id="frame-reset">Centrar</button></div></details></div>
   <div class="wide"><label for="article-body">Contenido de la noticia</label><div class="rte-shell"><div id="rte-tools">${richToolbar()}</div><div id="article-body" class="rte-edit" role="textbox" aria-label="Contenido de la noticia" aria-multiline="true" contenteditable="true" spellcheck="true" data-placeholder="Escribí la noticia aquí. Podés aplicar negrita, cursiva, tamaños y alineación sin escribir código."></div></div><p class="rte-hint">Escribí normalmente. Seleccioná texto y aplicá el formato desde la barra superior.</p><div class="action-row"><label for="inline-photo-file">Segunda fotografía (opcional, dentro del texto)</label><input id="inline-photo-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Elegir segunda fotografía"><button type="button" class="btn small outline" id="inline-photo-upload">Insertar fotografía en el texto</button><button type="button" class="btn small outline" id="inline-photo-remove" hidden>Quitar segunda fotografía</button></div><p class="rte-hint">Para elegir la ubicación, dejá el cursor al final del párrafo donde debe aparecer la imagen. Se usa la misma subida que para la foto principal.</p></div>
   <details class="wide"><summary>Más opciones editoriales</summary><div class="form-grid" style="margin-top:15px">${field('Texto alternativo de la fotografía','imageAlt',d.imageAlt)}${field('Video YouTube','videoUrl',d.videoUrl,'url')}${field('Descripción para buscadores','seoDescription',d.seoDescription||'')}${field('Nombre de la fuente','sourceName',d.sourceName)}${field('URL de la fuente','sourceUrl',d.sourceUrl,'url')}<div class="wide">${check('Mostrar «Fuente» debajo de la foto','showSource',d.showSource)}${check('Destacar en portada','featured',d.featured)}${check('Mantener permanentemente (sin vencimiento RSS)','permanent',d.permanent)}</div></div></details>
@@ -153,6 +182,7 @@ function newsEditor(x,cats){
   <p class="status" id="editor-status"></p><div id="article-history-list"></div>${editing?`<div class="action-row"><button id="article-history" class="btn outline small">Historial</button><button id="article-archive" class="btn outline small">Archivar noticia</button></div>`:''}</div>`;
   $('#news-editor').scrollIntoView({behavior:'smooth',block:'start'});
   const form=$('#news-form');
+  if(columnMode)form.elements.columnistId.required=true;
   let rte, mainLocal='', mainPending=false, uploading=0, closed=false, frame=readFrame(d.image);
   const localPhotos=new Map(),ownedUrls=new Set();
   const localUrl=file=>{const url=URL.createObjectURL(file);ownedUrls.add(url);return url;};
@@ -206,6 +236,7 @@ function newsEditor(x,cats){
     const d=formObject(form);d.image=withFrame(d.image,frame);d.body=rte.value();
     if(d.body.length>39000){status('La noticia supera la capacidad del editor. Dividí el contenido en dos publicaciones.',true);return;}
     for(const k of ['showSource','featured','permanent'])d[k]=!!form.elements[k]?.checked;
+    if(columnMode){d.category='Opinión';d.permanent=true;d.showSource=false;}
     d.status=mode;saving=true;$$('.editor-quick-actions button').forEach(b=>b.disabled=true);
     $('#editor-status').textContent='Guardando la noticia…';
     try{
@@ -213,7 +244,7 @@ function newsEditor(x,cats){
       const pub=result.publication||{queued:false,reason:'Sin información sobre sincronización'};
       const pending=mode==='published'&&pub.queued;
       const message=mode==='draft'?'Borrador guardado.':mode==='published'?'Noticia guardada. El portal en vivo puede tardar cerca de un minuto en mostrarla; comprobá la publicación antes de darla por visible. '+(pub.queued?'GitHub recibió la orden de generar la página permanente.':'GitHub todavía no confirmó la generación de la página permanente.'): 'Guardado.';
-      if(next&&mode==='published'){newsEditor(null,cats);$('#editor-status').textContent=message;}
+      if(next&&mode==='published'){newsEditor(null,cats,profiles);$('#editor-status').textContent=message;}
       else{
         const saved=await api('articleGet',{id:result.id});editing=saved;
         $('#editor-status').innerHTML=`${escaped(message)} ${mode==='published'?'<button type="button" class="btn small outline" id="check-public-article">Comprobar en el portal</button>':''}`;
@@ -236,7 +267,7 @@ function newsEditor(x,cats){
     }catch(e){place.textContent='No fue posible comprobar la publicación: '+e.message;}
   }
   $('#save-draft').onclick=()=>save('draft',false);$('#publish-now').onclick=()=>save('published',false);$('#publish-next').onclick=()=>save('published',true);
-  $('#editor-exit').onclick=()=>show('articles');
+  $('#editor-exit').onclick=()=>show(columnMode?'columns':'articles');
   $('#article-archive')?.addEventListener('click',async()=>{if(!confirm('¿Archivar la noticia?'))return;try{await api('articleDelete',{id:editing.id});await show('articles');}catch(e){status(e.message,true);}});
   $('#article-history')?.addEventListener('click',async()=>{try{const versions=await api('versionsList',{id:editing.id});$('#article-history-list').innerHTML=versions.map(v=>`<p>Versión ${escaped(v.version)} · ${escaped(humanDate(v.at))} <button class="btn outline small restore" data-ver="${v.id}">Restaurar</button></p>`).join('')||'<p>Sin versiones anteriores.</p>';$('#article-history-list').onclick=async e=>{const b=e.target.closest('.restore');if(!b)return;if(!confirm('¿Restaurar versión?'))return;try{await api('articleRestore',{versionId:b.dataset.ver});status('Versión restaurada.');await show('articles');}catch(e){status(e.message,true);}};}catch(e){status(e.message,true);}});
 }

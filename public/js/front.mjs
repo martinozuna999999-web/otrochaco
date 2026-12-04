@@ -2,7 +2,7 @@ import {readFrame,frameStyle} from './photo-frame.mjs';
 import {esc,short,dateAR} from './markdown.mjs';
 import {richPlain} from './richtext.mjs';
 export function newsCard(a,link,src,{summary=true}={}){
- return `<a class="news-card" href="${esc(link(a))}">${a.image?`<img loading="lazy" src="${esc(src(a.image))}" alt="">`:''}<div class="news-card-copy"><span class="eyebrow">${esc(a.category||'Actualidad')}</span><h3>${esc(a.title)}</h3>${summary?`<p>${esc(short(richPlain(a.subtitle||a.body),110))}</p>`:''}<small>${esc(dateAR(a.publishedAt))}</small></div></a>`;
+ return `<a class="news-card" href="${esc(link(a))}">${a.image?`<img loading="lazy" src="${esc(src(a.image))}" alt="">`:''}<div class="news-card-copy"><span class="eyebrow">${esc(a.category||'Actualidad')}</span><h3>${esc(a.title)}</h3>${summary?`<p>${esc(short(richPlain(a.subtitle||a.body),110))}</p>`:''}<small>${a.columnistId?esc(a.authorName)+' · ':''}${esc(dateAR(a.publishedAt))}</small></div></a>`;
 }
 export function frontSelection(items){
  const lead=items.find(a=>a.featured===true||a.featured==='true')||items[0];
@@ -18,8 +18,8 @@ export function frontMarkup(items,link,src){
 
 // Un único renderizador para el HTML compilado y las actualizaciones en el navegador.
 export function navMarkup(categories){
- const featured=['Actualidad','Policiales','Política','Economía','Sociedad','Locales','Interior','Educación','Salud','Deportes','Cultura','Opinión'];
- const cats=categories?.length?categories:featured.map(name=>({name}));
+ const featured=['Actualidad','Policiales','Política','Economía','Sociedad','Locales','Interior','Educación','Salud','Deportes','Cultura','Opinión','Columnistas'];
+ const cats=categories?.length?[...categories.filter(c=>c.name!=='Columnistas'),{name:'Columnistas'}]:featured.map(name=>({name}));
  const ordered=[...cats].sort((a,b)=>{const ai=featured.indexOf(a.name),bi=featured.indexOf(b.name);return (ai<0?100:ai)-(bi<0?100:bi);});
  const primary=ordered.filter(c=>featured.includes(c.name)),extra=ordered.filter(c=>!featured.includes(c.name));
  const link=c=>`<a href="/?seccion=${encodeURIComponent(c.name)}">${esc(c.name)}</a>`;
@@ -29,7 +29,7 @@ export function bannerMarkup(b,src,wide=false){if(!b)return wide?`<div class="ad
  const url=/^https:\/\//i.test(b.url||'')?b.url:'/publicidad.html';return `<div class="ad-card"><span>PUBLICIDAD</span><a href="${esc(url)}" target="_blank" rel="noopener sponsored noreferrer">${b.image?`<img src="${esc(src(b.image))}" alt="${esc(b.title)}">`:`<strong>${esc(b.title)}</strong>`}</a></div>`;
 }
 export function frontParts(articles,banners,link,src,section='',term=''){
- const filtered=articles.filter(a=>(!section||String(a.category).toLocaleLowerCase('es-AR')===section.toLocaleLowerCase('es-AR'))&&(!term||[a.title,a.subtitle,a.category,a.authorName].join(' ').toLocaleLowerCase('es-AR').includes(term)));
+ const filtered=articles.filter(a=>(section||term||!a.columnistId||a.featured===true||a.featured==='true')&&(!section||String(a.category).toLocaleLowerCase('es-AR')===section.toLocaleLowerCase('es-AR'))&&(!term||[a.title,a.subtitle,a.category,a.authorName].join(' ').toLocaleLowerCase('es-AR').includes(term)));
  const card=a=>newsCard(a,link,src),listed=(section||term?filtered:frontSelection(filtered).remaining).slice(0,60);
  const active=placement=>(banners||[]).filter(x=>x.placement===placement&&/^https:\/\//i.test(x.image||'')).at(-1);
  return {count:filtered.length,lead:section||term?'':frontMarkup(filtered,link,src),grid:listed.length?listed.map(card).join(''):(filtered.length?'':'<div class="empty"><h2>No hay noticias disponibles</h2><p>Podés consultar otras secciones o volver más tarde.</p></div>'),police:articles.filter(a=>String(a.category).toLowerCase()==='policiales').slice(0,4).map(card).join('')||'<p class="muted">Todavía no hay publicaciones en esta sección.</p>',top:active('cabecera')?bannerMarkup(active('cabecera'),src,true):'',inline:bannerMarkup(active('entre-noticias'),src,true),side:bannerMarkup(active('lateral'),src)};
@@ -45,3 +45,9 @@ export function headerShell(html,cats,articles){
 }
 // Fingerprint only of the rendered slot (not of a secret or authorization token).
 export function markupKey(markup){let h=2166136261;for(let i=0;i<markup.length;i++)h=Math.imul(h^markup.charCodeAt(i),16777619);return markup.length+'-'+(h>>>0).toString(16);}
+
+export function columnistsMarkup(profiles,link,src,author='',term=''){
+ const all=Array.isArray(profiles)?profiles:[],filtered=all.filter(p=>(!author||p.id===author)&&(!term||[p.name,p.bio,...(p.columns||[]).map(c=>c.title)].join(' ').toLocaleLowerCase('es-AR').includes(term)));
+ if(!filtered.length)return '<div class="empty"><p>'+(author?'Columnista no disponible.':'Todavía no hay columnistas registrados.')+'</p></div>';
+ return filtered.map(p=>`<section class="panel" id="columnista-${esc(p.id)}" style="grid-column:1/-1"><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;padding:12px">${p.image?`<img loading="lazy" alt="${esc(p.name)}" src="${esc(src(p.image))}" style="width:130px;height:160px;object-fit:cover">`:''}<div style="flex:1;min-width:180px"><h2>${esc(p.name)}</h2><p style="white-space:pre-line">${esc(p.bio)}</p><h3>Columnas publicadas</h3>${(p.columns||[]).length?`<ul>${p.columns.map(c=>`<li style="margin:10px 0"><a href="${esc(link(c))}">${esc(c.title)}</a></li>`).join('')}</ul>`:'<p class="muted">Todavía no ha publicado columnas.</p>'}</div></div></section>`).join('');
+}
