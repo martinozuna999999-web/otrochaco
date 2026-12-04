@@ -1,4 +1,4 @@
-import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=nc8';
+import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=nc8-col2';
 import {mediaUrl} from '../media-url.mjs';
 let staticSnapshot=null,staticRequest=null,liveSnapshot=null,liveRequest=null,liveAt=0,staticAt=0;
 function getStatic(){if(staticSnapshot&&Date.now()-staticAt<60000)return Promise.resolve(staticSnapshot);return staticRequest??=fetch('/data/list.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).then(d=>{staticAt=Date.now();return staticSnapshot=d;}).catch(()=>staticSnapshot).finally(()=>staticRequest=null);}
