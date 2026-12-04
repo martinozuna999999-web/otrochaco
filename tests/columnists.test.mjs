@@ -1,0 +1,6 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {navMarkup,columnistsMarkup,frontParts} from '../public/js/front.mjs';
+const link=a=>'/noticia.html?slug='+a.slug,src=x=>x;
+test('Columnistas: menú normal y archivo de títulos sin duplicar artículos',()=>{const html=navMarkup([{name:'Opinión'}]);assert.match(html,/Opinión<\/a><a href="\/\?seccion=Columnistas">Columnistas<\/a>/);const profiles=[{id:'a',name:'Nombre <prueba>',bio:'Biografía',image:'https://example.com/p.jpg',columns:[{slug:'nota',title:'Una columna'}]}];const page=columnistsMarkup(profiles,link,src);assert.ok(page.includes('Nombre &lt;prueba&gt;'));assert.ok(page.includes('href="/noticia.html?slug=nota">Una columna'));assert.ok(columnistsMarkup(profiles,link,src,'otro').includes('no disponible'));});
+test('Columnas sin destacar no aparecen en portada, pero sí en Opinión',()=>{const x={id:'1',slug:'nota',title:'Columna de prueba',category:'Opinión',columnistId:'a',featured:false,publishedAt:'2026-12-04T00:00:00Z'};assert.equal(frontParts([x],[],link,src).count,0);assert.equal(frontParts([x],[],link,src,'Opinión').count,1);assert.equal(frontParts([{...x,featured:true}],[],link,src).count,1);});
