@@ -476,3 +476,9 @@ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded)
  .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-controls.cn-tv-remote{width:max-content;max-width:100%;flex-wrap:nowrap;border-radius:30px}
  .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-controls.cn-tv-remote select{width:76px;min-width:64px}
 }
+
+/* OTRO CHACO: same sound key beside power at every viewport and display mode. */
+.cn-header-tv .cn-tv-reading-label{display:none!important}
+.cn-header-tv .cn-tv-remote .cn-remote-sound[aria-pressed=true]{background:#16833F;border-color:#16833F;color:#fff}
+.cn-header-tv .cn-tv-remote .cn-remote-sound:disabled{opacity:.5;cursor:default}
+.cn-header-tv .cn-tv-remote{min-width:0}

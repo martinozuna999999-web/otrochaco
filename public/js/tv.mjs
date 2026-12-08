@@ -1,5 +1,5 @@
 import {channels,defaultChannel} from './tv-channels.mjs?v=2';
-import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio,tvExpansionHistory} from './header-tv.mjs?v=13';
+import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio,tvExpansionHistory} from './header-tv.mjs?v=14';
 const root=document.getElementById('cn-tv');
 if(root){
  const $=id=>document.getElementById(id),screen=$('tv-screen'),initial=screen.firstElementChild.cloneNode(true),title=$('tv-title'),status=$('tv-status'),source=$('tv-source'),stop=$('tv-stop'),list=$('tv-channels'),filters=$('tv-filters');

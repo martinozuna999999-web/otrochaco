@@ -122,12 +122,10 @@ export function mountHeaderTV(){
  function updatePlayback(value){playing=value;const label=value?'Pausar televisión':'Reproducir televisión';playback.title=label;playback.setAttribute('aria-label',label);playback.setAttribute('aria-pressed',String(value));playback.querySelector('svg').innerHTML=icons[value?'pause':'play'];}
  playback.onclick=()=>{if(!active){play();return}if(!audioChoice){audioChoice=true;setSound(false);updatePlayback(true);return}if(ready&&player){try{if(playing){player.pauseVideo();updatePlayback(false)}else{applyAudio();player.playVideo();settleAudio();updatePlayback(true)}return}catch{}}play(false,muted,true)};
  const quietLabel=document.createElement('div');quietLabel.className='cn-tv-reading-label';panel.append(quietLabel);
- const sound=remoteButton('muted','Activar sonido'),soundText=document.createElement('span');sound.classList.add('cn-remote-sound');quietLabel.append(sound,soundText);
+ const sound=remoteButton('muted','Activar sonido'),soundText=document.createElement('span');sound.classList.add('cn-remote-sound');button.after(sound);quietLabel.append(soundText);
  function syncTouchChrome(mobile){
   panel.classList.toggle('cn-touch-tv',mobile);
   media.parentElement.classList.toggle('cn-touch-header',mobile);
-  if(mobile&&sound.parentElement!==controls)button.after(sound);
-  else if(!mobile&&sound.parentElement!==quietLabel)quietLabel.prepend(sound);
   const socials=media.querySelector('.nc-header-social')||audioPanel.querySelector('.nc-header-social');
   if(socials&&socials.parentElement!==(mobile?media:audioPanel))(mobile?media:audioPanel).append(socials);
  }
