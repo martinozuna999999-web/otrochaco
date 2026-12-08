@@ -30,3 +30,5 @@ test('Primer toque de noticia: solo enlaces locales a artículos',()=>{const ori
 
 import {reconcileTVAudio} from '../public/js/header-tv.mjs';
 test('Audio no pierde la elección durante cambios de canal ni informes atrasados',()=>{const wanted={muted:false,volume:37};assert.deepEqual(reconcileTVAudio(wanted,{muted:true,volume:100},true),{state:wanted,pending:true});assert.deepEqual(reconcileTVAudio(wanted,wanted,true),{state:wanted,pending:false});assert.deepEqual(reconcileTVAudio(wanted,{muted:true,volume:37},false),{state:{muted:true,volume:37},pending:false});});
+
+test('Mando móvil: sonido junto al encendido, con el mismo botón de audio',()=>{const js=fs.readFileSync(new URL('../public/js/header-tv.mjs',import.meta.url),'utf8');assert.match(js,/button\.after\(sound\)/);assert.match(js,/quietLabel\.prepend\(sound\)/);assert.match(js,/sound\.onclick=/);});

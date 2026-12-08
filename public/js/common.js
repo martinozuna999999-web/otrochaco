@@ -1,5 +1,5 @@
 import {navMarkup} from './front.mjs?v=oc-nav1';
-import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=11';
+import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=12';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
@@ -13,8 +13,10 @@ const ncNetworks=[
  ['youtubeUrl','YouTube','youtube.com','#e00019','<rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5 16 12 10 15.5z" fill="white"/>']
 ];
 function renderHeaderSocial(settings={}){
- const media=document.querySelector('.cn-header-audio')||document.querySelector('.nc-header-media');if(!media)return;
- let row=media.querySelector('.nc-header-social');
+ const audio=document.querySelector('.cn-header-audio'),tvMedia=document.querySelector('.nc-header-media');
+ const media=tvMedia?.querySelector('.cn-touch-tv')?tvMedia:(audio||tvMedia);if(!media)return;
+ let row=audio?.querySelector('.nc-header-social')||tvMedia?.querySelector('.nc-header-social');
+ if(row&&row.parentElement!==media)media.append(row);
  if(!row){row=document.createElement('div');row.className='nc-header-social';row.setAttribute('role','group');row.setAttribute('aria-label','Redes sociales de Otro Chaco');Object.assign(row.style,{display:'flex',justifyContent:'flex-end',alignItems:'center',flexWrap:'wrap',gap:'7px',marginTop:'7px'});media.append(row);}
  row.replaceChildren();
  for(const [key,label,host,color,art] of ncNetworks){

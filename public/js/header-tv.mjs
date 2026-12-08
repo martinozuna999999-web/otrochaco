@@ -96,7 +96,15 @@ export function mountHeaderTV(){
  function updatePlayback(value){playing=value;const label=value?'Pausar televisión':'Reproducir televisión';playback.title=label;playback.setAttribute('aria-label',label);playback.setAttribute('aria-pressed',String(value));playback.querySelector('svg').innerHTML=icons[value?'pause':'play'];}
  playback.onclick=()=>{if(!active){play();return}if(!audioChoice){audioChoice=true;setSound(false);updatePlayback(true);return}if(ready&&player){try{if(playing){player.pauseVideo();updatePlayback(false)}else{applyAudio();player.playVideo();settleAudio();updatePlayback(true)}return}catch{}}play(false,muted,true)};
  const quietLabel=document.createElement('div');quietLabel.className='cn-tv-reading-label';panel.append(quietLabel);
- const sound=remoteButton('muted','Activar sonido'),soundText=document.createElement('span');quietLabel.append(sound,soundText);
+ const sound=remoteButton('muted','Activar sonido'),soundText=document.createElement('span');sound.classList.add('cn-remote-sound');quietLabel.append(sound,soundText);
+ function syncTouchChrome(mobile){
+  panel.classList.toggle('cn-touch-tv',mobile);
+  media.parentElement.classList.toggle('cn-touch-header',mobile);
+  if(mobile&&sound.parentElement!==controls)button.after(sound);
+  else if(!mobile&&sound.parentElement!==quietLabel)quietLabel.prepend(sound);
+  const socials=media.querySelector('.nc-header-social')||audioPanel.querySelector('.nc-header-social');
+  if(socials&&socials.parentElement!==(mobile?media:audioPanel))(mobile?media:audioPanel).append(socials);
+ }
  function updateSound(){const label=muted?'Activar sonido':'Silenciar televisión';sound.title=label;sound.setAttribute('aria-label',label);sound.setAttribute('aria-pressed',String(!muted));sound.disabled=!active;sound.querySelector('svg').innerHTML=icons[muted?'muted':'sound'];soundText.textContent=active?(muted?'Activar sonido':'Silenciar televisión'):'Televisión apagada';}
  function captureAudio(){
   if(!ready||!player)return;
@@ -140,7 +148,7 @@ export function mountHeaderTV(){
  previous.onclick=()=>step(-1);next.onclick=()=>step(1);
  document.addEventListener('oc:radio-start',stop);
  function layout(){
-  raf=0;const mobile=mobileDevice();panel.classList.toggle('cn-touch-tv',mobile);
+  raf=0;const mobile=mobileDevice();syncTouchChrome(mobile);
   if(!reading||!currentMain||expanded())return;
   document.body.classList.toggle('cn-mobile-reading',mobile);
   if(mobile){panel.classList.remove('cn-tv-gap-visible');document.body.style.setProperty('--cn-mobile-tv-height',Math.ceil(panel.getBoundingClientRect().height)+'px');return}
@@ -155,7 +163,7 @@ export function mountHeaderTV(){
  function sync(){
   const next=document.querySelector('main.article-layout'),wasReading=reading;
   reading=!!next;document.body.classList.toggle('cn-reading',reading);
-  if(next!==currentMain&&expanded())closeExpanded();panel.classList.toggle('cn-touch-tv',mobileDevice());
+  if(next!==currentMain&&expanded())closeExpanded();syncTouchChrome(mobileDevice());
   if(next!==currentMain){observer?.disconnect();currentMain=next;if(next){observer?.observe(next);const a=next.querySelector('article'),s=next.querySelector('.right-sidebar');if(a)observer?.observe(a);if(s)observer?.observe(s)}}
   // Silence once on entering reading mode; preserve the reader's subsequent
   // sound choice and the same iframe across article-to-article navigation.

@@ -438,3 +438,41 @@ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded)
  .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-tv-remote{width:100%;flex-wrap:wrap;border-radius:10px}
  .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-label strong{font-size:11px}
 }
+
+/* Compact mobile audiovisual header: presentation only, no playback changes. */
+body.nc-editorial-v12 .nc-masthead .brandrow.cn-av-header.cn-touch-header,
+body.nc-editorial-v12:not(.cn-reading) .nc-masthead .brandrow.cn-av-header.cn-touch-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "audio" "radio";gap:8px}
+body.nc-editorial-v12.cn-reading .nc-masthead .brandrow.cn-av-header.cn-touch-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "audio";gap:8px}
+body .nc-masthead .cn-touch-header>.cn-header-audio{display:block!important;align-self:center;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0;max-width:none;width:100%;overflow:visible}
+body .nc-touch-header .cn-header-radio-label{display:none}
+body.nc-editorial-v12 .nc-masthead .cn-touch-header .cn-header-audio #nc-radio{display:grid!important;grid-template-columns:44px minmax(0,1fr) 76px;grid-template-rows:auto auto;grid-template-areas:"play title volume" "play info volume";column-gap:8px;row-gap:2px;align-items:center;min-height:0!important;height:auto!important;padding:6px 9px!important;margin:0;border-radius:6px}
+body .nc-masthead .cn-touch-header #nc-radio .nc-radio-top{grid-area:title;min-width:0;display:block;margin:0}
+body.nc-editorial-v12 .nc-masthead .cn-touch-header .cn-header-audio #nc-radio .nc-radio-top b{display:block;color:var(--ink)!important;font-size:12px!important;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:0;padding:0}
+body .nc-masthead .cn-touch-header #nc-radio .nc-radio-controls{display:contents!important;margin:0!important}
+body .nc-masthead .cn-touch-header #nc-radio .nc-play{grid-area:play;width:44px!important;height:44px!important;min-width:44px;min-height:44px;margin:0!important;align-self:center;font-size:16px}
+body .nc-masthead .cn-touch-header #nc-radio .nc-radio-info{grid-area:info;min-width:0;gap:2px;margin:0}
+body .nc-masthead .cn-touch-header #nc-radio .nc-now{font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body .nc-masthead .cn-touch-header #nc-radio progress{width:100%;height:3px;margin:0}
+body .nc-masthead .cn-touch-header #nc-radio .nc-volume{grid-area:volume;min-width:0;margin:0;gap:4px;justify-content:center}
+body .nc-masthead .cn-touch-header #nc-radio .nc-volume input{width:58px;max-width:100%;min-height:32px;margin:0}
+body .nc-masthead .cn-touch-header>.nc-header-media>.nc-header-social{justify-content:center!important;gap:8px!important;margin:7px 0 0!important}
+body.cn-reading .nc-masthead .cn-touch-header>.nc-header-media>.nc-header-social{display:none!important}
+.cn-header-tv.cn-touch-tv .cn-tv-reading-label{display:none!important}
+.cn-header-tv.cn-touch-tv .cn-tv-remote .cn-remote-sound[aria-pressed=true]{background:var(--red);border-color:var(--red);color:white}
+.cn-header-tv.cn-touch-tv .cn-tv-remote .cn-remote-sound:disabled{opacity:.5}
+.cn-header-tv.cn-touch-tv .cn-header-tv-controls.cn-tv-remote{display:flex;flex-wrap:nowrap;max-width:100%;gap:5px;padding:4px;min-width:0}
+.cn-header-tv.cn-touch-tv .cn-header-tv-controls.cn-tv-remote select{width:clamp(64px,20vw,112px);min-width:64px;max-width:112px;flex:0 1 auto}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){grid-template-columns:minmax(0,1fr);grid-template-areas:"label" "screen" "remote"}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"label" "screen" "remote"}
+.cn-header-tv.cn-touch-tv .cn-header-tv-label .cn-remote-expand{width:auto!important;min-width:88px!important;max-width:none!important;flex:0 0 auto!important;border-radius:8px!important;overflow:visible}
+@media(orientation:landscape){
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen),
+ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){grid-template-columns:minmax(0,1fr) minmax(270px,auto);grid-template-areas:"screen label" "screen remote"}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{grid-area:label}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-remote{grid-area:remote}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded{grid-template-columns:minmax(0,1fr) minmax(270px,36%);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"screen label" "screen remote"}
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-controls.cn-tv-remote{width:max-content;max-width:100%;flex-wrap:nowrap;border-radius:30px}
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-controls.cn-tv-remote select{width:76px;min-width:64px}
+}
