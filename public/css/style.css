@@ -337,3 +337,13 @@ body.cn-reading .cn-tv-reading-label{display:flex;align-items:center;justify-con
 .nc-masthead .brandrow.cn-av-header>.brand{grid-area:brand;align-self:center;justify-content:center;min-width:0;width:100%;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
 .nc-masthead .brandrow.cn-av-header>.brand .brand-seal{width:100%;max-width:510px;height:auto;background:transparent;border:0;box-shadow:none;object-fit:contain}
 .cn-header-tv-label>a,.cn-header-tv-label .cn-header-tv-source{display:none!important}
+
+/* Mobile article TV: fixed top dock, preserving the reader's audio choice. */
+body.cn-mobile-reading{padding-top:var(--cn-mobile-tv-height,0px)}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen){display:block;position:fixed;z-index:1000;top:0;left:0;right:0;width:100%;max-width:none;margin:0;padding:5px 8px 7px;border-radius:0;box-sizing:border-box;pointer-events:auto;box-shadow:0 2px 9px #0002}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{width:100%;height:min(42vw,26dvh);min-height:0;max-height:none;aspect-ratio:auto}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{margin-bottom:3px}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-remote{margin-top:4px}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label{margin-top:3px}
+body.cn-reading.cn-mobile-reading .cn-remote-key{min-width:32px;min-height:32px}
+body:not(.cn-reading) .cn-tv-reading-label{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;color:var(--muted);font-size:11px}
