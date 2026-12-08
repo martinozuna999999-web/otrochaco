@@ -6,9 +6,9 @@ export function mountRadio(settings={}){
  widget.insertAdjacentHTML('beforeend',`<div class="nc-radio" id="nc-radio"><div class="nc-radio-top"><b>◉ OTRO CHACO RADIO</b><span>Programación automática</span></div><div class="nc-radio-controls"><button type="button" class="nc-play" aria-label="Reproducir radio">▶</button><div class="nc-radio-info"><span class="nc-now" role="status">Escuchá nuestra programación</span><progress value="0" max="1" aria-label="Progreso del audio"></progress></div><label class="nc-volume" title="Volumen"><span aria-hidden="true">♪</span><input type="range" min="0" max="1" step="0.05" value="0.25" aria-label="Volumen"></label></div><audio preload="none"></audio></div>`);
  const placeholder=header.querySelector('[data-radio-placeholder]');if(placeholder)placeholder.replaceWith(widget);else header.append(widget);const audio=widget.querySelector('audio'),btn=widget.querySelector('.nc-play'),now=widget.querySelector('.nc-now'),bar=widget.querySelector('progress'),vol=widget.querySelector('input');const readPref=(k)=>{try{return localStorage.getItem(k)}catch{return null}};
  const writePref=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
- const intro=document.createElement('audio');intro.preload='auto';intro.loop=true;intro.src='/audio/otro-chaco-apertura.mp3';widget.append(intro);
+ const intro=document.createElement('audio');intro.preload=settings.autoplay===false?'none':'auto';intro.loop=true;intro.src='/audio/otro-chaco-apertura.mp3';widget.append(intro);
  let opening=false,first=true,wants=false,openingGain=1;
- let autoArmed=readPref('oc_radio_paused')!=='1';
+ let autoArmed=settings.autoplay!==false&&readPref('oc_radio_paused')!=='1';
  const savedVolume=readPref('oc_radio_volume');audio.volume=savedVolume!==null&&Number.isFinite(Number(savedVolume))?Math.max(0,Math.min(1,Number(savedVolume))):.25;vol.value=audio.volume;
  let playlist=null,track=null,lastRandom='',featuredIndex=0,playedSeconds=0,lastTime=0,objectUrl=null,suspended=null,failed=0,loading=false,refreshedAt=0,retryAt=0,gain=1;
  const sorted=()=>playlist.tracks.filter(t=>t.kind==='featured').sort((a,b)=>a.name.localeCompare(b.name,'es',{numeric:true,sensitivity:'base'}));
@@ -50,7 +50,7 @@ export function mountRadio(settings={}){
    }
  });}
  async function tryPlay(){wants=true;await run(async()=>{if(first&&!track){opening=true;openingGain=1;applyVolume();try{await intro.play();}catch(e){opening=false;intro.pause();if(e?.name==='NotAllowedError')throw e;}if(!wants)intro.pause();}if(!playlist||!playlist.enabled||!playlist.tracks.length||Date.now()-refreshedAt>120000)await load();if(!wants)return;if(track&&audio.getAttribute('src')&&!audio.error&&!audio.ended)await audio.play();else if(suspended)await resumeMusic();else await start(pick());});}
- btn.onclick=()=>{disarmAuto();if(wants&&(loading||!audio.paused||!intro.paused)){wants=false;writePref('oc_radio_paused','1');audio.pause();intro.pause();btn.textContent='▶';btn.setAttribute('aria-label','Reproducir radio');return;}wants=true;writePref('oc_radio_paused','0');if(loading){if(opening)void intro.play().catch(()=>{});return;}void tryPlay();};
+ btn.onclick=()=>{disarmAuto();if(wants&&(loading||!audio.paused||!intro.paused)){wants=false;writePref('oc_radio_paused','1');audio.pause();intro.pause();btn.textContent='▶';btn.setAttribute('aria-label','Reproducir radio');return;}document.dispatchEvent?.(new Event('oc:radio-start'));wants=true;writePref('oc_radio_paused','0');if(loading){if(opening)void intro.play().catch(()=>{});return;}void tryPlay();};
  intro.onplay=()=>{if(!wants){intro.pause();return;}disarmAuto();btn.textContent='Ⅱ';btn.setAttribute('aria-label','Pausar radio');now.textContent='OTRO CHACO RADIO · Sintonizando…';};
  audio.onplay=()=>{if(wants)disarmAuto();lastTime=audio.currentTime;now.textContent='Estás escuchando OTRO CHACO RADIO';btn.textContent='Ⅱ';btn.setAttribute('aria-label','Pausar radio');};
  audio.onpause=()=>{if(opening&&!intro.paused)return;now.textContent='Escuchá nuestra programación';btn.textContent='▶';btn.setAttribute('aria-label','Reproducir radio');};
@@ -78,6 +78,7 @@ export function mountRadio(settings={}){
    if(loading){if(opening&&wants)void intro.play().catch(()=>{});return;}
    void tryPlay();
  }
+ document.addEventListener('oc:tv-start',()=>{disarmAuto();wants=false;audio.pause();intro.pause();btn.textContent='▶';btn.setAttribute('aria-label','Reproducir radio');now.textContent='Escuchá nuestra programación';});
  if(autoArmed){
    for(const type of activationEvents)document.addEventListener(type,onActivation,activationOptions);
    let allowed=true;try{if(navigator.getAutoplayPolicy)allowed=navigator.getAutoplayPolicy(audio)==='allowed';}catch{}

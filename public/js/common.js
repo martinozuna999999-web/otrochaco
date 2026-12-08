@@ -1,7 +1,8 @@
-import {navMarkup} from './front.mjs?v=nc8';
+import {navMarkup} from './front.mjs?v=nc8-oc-tv1';
+import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=1';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
-import {mountRadio} from './continuous/radio.js?v=nc8';
+import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
 import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=nc8';
 import {startNavigation} from './continuous/navigation.js?v=oc-profile1';
 const publicPage=!location.pathname.startsWith('/admin');
@@ -12,7 +13,7 @@ const ncNetworks=[
  ['youtubeUrl','YouTube','youtube.com','#e00019','<rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/><path d="M10 8.5 16 12 10 15.5z" fill="white"/>']
 ];
 function renderHeaderSocial(settings={}){
- const media=document.querySelector('.nc-header-media');if(!media)return;
+ const media=document.querySelector('.cn-header-audio')||document.querySelector('.nc-header-media');if(!media)return;
  let row=media.querySelector('.nc-header-social');
  if(!row){row=document.createElement('div');row.className='nc-header-social';row.setAttribute('role','group');row.setAttribute('aria-label','Redes sociales de Otro Chaco');Object.assign(row.style,{display:'flex',justifyContent:'flex-end',alignItems:'center',flexWrap:'wrap',gap:'7px',marginTop:'7px'});media.append(row);}
  row.replaceChildren();
@@ -31,7 +32,7 @@ if(publicPage){
  const header=document.querySelector('.site-header'),brand=header?.querySelector('.brand');
  header?.classList.add('nc-masthead');
  if(brand&&!brand.querySelector('.brand-seal'))brand.innerHTML='<img class="brand-seal" src="/images/otro-chaco-logo.svg" alt="OtroChaco."><span class="brand-text"><span class="brand-title">Otro<em>Chaco</em><i>.</i></span><small>Diario digital</small></span>';
- mountRadio();mountEditorialBar();renderHeaderSocial();
+ mountRadio({autoplay:false});mountHeaderTV();mountEditorialBar();renderHeaderSocial();
 }
 async function loadPublicSettings(){try{
  const resp=await fetch('/data/list.json',{cache:'default'});if(!resp.ok)throw Error();
@@ -49,6 +50,7 @@ if(publicPage)document.addEventListener('error',e=>{const img=e.target;if(img?.t
 // Edición visual: sólo aparece cuando una cuenta editorial inicia sesión.
 let editorObservers=[];
 function refreshEditor(){
+ if(publicPage)syncHeaderTV();
  updateSocialPanel();
  editorObservers.forEach(o=>o.disconnect());editorObservers=[];document.querySelector('.editor-fab')?.remove();document.body.classList.remove('staff-editor');
 const editorialUser=user();

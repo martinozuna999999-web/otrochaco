@@ -265,3 +265,48 @@ body,body.nc-editorial-v12{background:var(--bg);color:var(--ink)}
 
 /* Alineación del cuerpo de las noticias, sin modificar el contenido. */
 .article-layout .article-body p{text-align:justify;hyphens:auto}
+
+/* OTRO CHACO audiovisual: isolated header additions. Existing editorial palette,
+   logo, navigation, article columns and news layout remain unchanged. */
+.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"links links links" "radio audio brand";gap:10px 16px;align-items:center}
+.cn-av-header>.nc-header-media{grid-area:radio;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.cn-av-header>.cn-header-audio{grid-area:audio;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:16px;border:1px solid var(--line);background:#fcfaf5;border-radius:7px}
+.cn-header-radio-label{font:800 11px/1.4 Montserrat,Arial,sans-serif;letter-spacing:.10em;color:var(--red)}
+.nc-masthead .cn-header-audio #nc-radio{display:flex;flex-direction:column;justify-content:center;min-height:125px;background:#fffdf8;color:var(--ink);border:1px solid var(--line);padding:15px;border-radius:5px}
+.nc-masthead .cn-header-audio .nc-radio-top b{color:var(--ink);font-size:clamp(13px,1.45vw,19px);background:none}
+.nc-masthead .cn-header-audio .nc-radio-top span{display:none}
+.nc-masthead .cn-header-audio .nc-radio-controls{margin-top:13px;flex-wrap:wrap;gap:10px}
+.nc-masthead .cn-header-audio .nc-play{background:var(--red);color:white;width:43px;height:43px;flex:none}
+.cn-header-audio .nc-radio-info{min-width:70px;flex:1 1 70px}
+.cn-header-audio .nc-now{font-size:13px;color:var(--muted)}
+.cn-header-audio .nc-volume input{width:clamp(50px,5vw,80px)}
+.cn-header-audio .nc-header-social{justify-content:center!important}
+.cn-header-tv{width:100%;position:relative;border:1px solid var(--line);background:#fcfaf5;color:var(--ink);padding:9px;border-radius:7px;box-sizing:border-box}
+.cn-header-tv-label{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:7px;font:700 12px/1.4 Montserrat,Arial,sans-serif}
+.cn-header-tv-label strong{margin-right:auto;color:var(--ink)}
+.cn-header-tv-label strong:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#b53920;margin-right:6px}
+.cn-header-tv-label a,.cn-header-tv-source{font-size:11px;color:var(--navy-dark);text-decoration:underline}
+.cn-header-tv-screen{width:100%;aspect-ratio:16/9;min-height:200px;display:grid;place-items:center;background:#17212a;color:#fff;overflow:hidden;border-radius:4px}
+.cn-header-tv-screen iframe{display:block;width:100%;height:100%;border:0}
+.cn-header-tv-controls.cn-tv-remote{position:relative;width:max-content;max-width:100%;margin:9px auto 0;display:flex;align-items:center;justify-content:center;gap:5px;padding:5px;background:#242a28;border:1px solid #434c45;border-radius:30px;box-shadow:0 4px 9px #242a2820;box-sizing:border-box}
+.cn-tv-remote .cn-remote-key{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border:1px solid #536057;border-radius:50%;background:#39453e;color:white;padding:0;cursor:pointer}
+.cn-tv-remote .cn-remote-key:hover,.cn-tv-remote .cn-remote-key:focus-visible{background:#536057}
+.cn-tv-remote .cn-remote-power[aria-pressed=true]{background:#a22e39;border-color:#b8444e}
+.cn-tv-remote select{flex:0 1 124px;min-width:60px;width:124px;max-width:40%;height:35px;font:700 12px Montserrat,Arial,sans-serif;color:#fff;background:#39453e;border:1px solid #536057;border-radius:18px;padding:4px 6px}
+.cn-tv-remote select option{background:#fcfaf5;color:#18212a}
+.cn-tv-reading-label{display:none}
+body.cn-reading .nc-masthead .brandrow.cn-av-header{position:relative;grid-template-columns:minmax(0,1fr) minmax(230px,34%);grid-template-areas:"links links" "brand audio"}
+body.cn-reading .cn-av-header>.nc-header-media{position:absolute;left:0;top:0;width:0;height:0;min-width:0;max-width:0;overflow:visible;pointer-events:none}
+body.cn-reading .cn-header-audio{padding:8px}
+body.cn-reading .cn-header-audio #nc-radio{min-height:0;padding:10px}
+body.cn-reading .cn-header-tv{display:none}
+body.cn-reading .cn-header-tv.cn-tv-gap-visible{display:block;position:fixed;z-index:20;left:var(--tv-gap-left);top:var(--tv-gap-top);width:var(--tv-gap-width);max-width:none;margin:0;padding:7px;pointer-events:auto}
+body.cn-reading .cn-header-tv-screen{min-height:0}
+body.cn-reading .cn-header-tv-screen iframe{pointer-events:none}
+body.cn-reading .cn-tv-remote{gap:3px;padding:4px}
+body.cn-reading .cn-tv-remote .cn-remote-key{width:29px;height:29px;flex-basis:29px}
+body.cn-reading .cn-tv-remote select{width:76px;height:29px}
+body.cn-reading .cn-tv-remote svg{width:16px;height:16px}
+body.cn-reading .cn-tv-reading-label{display:block;font-size:11px;color:var(--muted);margin-top:6px}
+@media(max-width:1050px){.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"links links" "brand brand" "radio audio"}.cn-av-header .brand-seal{max-width:510px}}
+@media(max-width:650px){.nc-masthead .brandrow.cn-av-header,body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "radio" "audio"}.cn-header-tv-screen{min-height:0}.cn-av-header>.cn-header-audio{padding:12px}body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-areas:"links" "brand" "audio"}}
