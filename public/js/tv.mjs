@@ -1,5 +1,5 @@
 import {channels,defaultChannel} from './tv-channels.mjs?v=2';
-import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio} from './header-tv.mjs?v=12';
+import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio,tvExpansionHistory} from './header-tv.mjs?v=13';
 const root=document.getElementById('cn-tv');
 if(root){
  const $=id=>document.getElementById(id),screen=$('tv-screen'),initial=screen.firstElementChild.cloneNode(true),title=$('tv-title'),status=$('tv-status'),source=$('tv-source'),stop=$('tv-stop'),list=$('tv-channels'),filters=$('tv-filters');
@@ -7,8 +7,11 @@ if(root){
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
  const stage=screen.closest('.tv-stage'),expand=make('button','Ampliar','btn outline tv-directory-expand');expand.type='button';expand.setAttribute('aria-pressed','false');stage.append(expand);
  const touch=()=>innerWidth<=850||((navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches)&&Math.min(window.screen.width,window.screen.height)<=850);
- function closeExpanded(){stage.classList.remove('tv-directory-expanded');expand.textContent='Ampliar';expand.setAttribute('aria-pressed','false')}
- expand.onclick=()=>{if(stage.classList.contains('tv-directory-expanded')){closeExpanded();return}stage.classList.add('tv-directory-expanded');expand.textContent='Salir de pantalla completa';expand.setAttribute('aria-pressed','true')};
+ function hideExpanded(){stage.classList.remove('tv-directory-expanded');expand.textContent='Ampliar';expand.setAttribute('aria-pressed','false')}
+ function showExpanded(){stage.classList.add('tv-directory-expanded');expand.textContent='Salir de pantalla completa';expand.setAttribute('aria-pressed','true')}
+ const expandedHistory=tvExpansionHistory('directory',showExpanded,hideExpanded);
+ function closeExpanded(){expandedHistory.close()}
+ expand.onclick=()=>{if(stage.classList.contains('tv-directory-expanded')){closeExpanded();return}if(touch())expandedHistory.open();else showExpanded()};
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExpanded()});
  function render(){
   filters.replaceChildren();for(const c of ['Todos',...new Set(channels.map(a=>a[1]))]){const b=make('button',c);b.type='button';b.setAttribute('aria-pressed',String(category===c));b.onclick=()=>{category=c;render()};filters.append(b)}

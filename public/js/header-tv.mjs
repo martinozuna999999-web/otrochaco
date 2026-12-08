@@ -38,6 +38,29 @@ export function mobileReading(width,height=Infinity,touch=false){return width<=8
 function mobileDevice(){const touch=Boolean(navigator.maxTouchPoints>0||window.matchMedia?.('(pointer: coarse)').matches);return mobileReading(window.innerWidth,window.innerHeight,touch)||(touch&&Math.min(window.screen.width,window.screen.height)<=850)}
 export function isArticleLink(url,origin){return url.origin===origin&&(/^\/noticias\/[^/]+\/?$/.test(url.pathname)||/^\/noticia(?:\.html)?$/.test(url.pathname))}
 
+// An expanded TV is one reversible, same-URL history step.
+export function tvExpansionHistory(key,show,hide,host=window){
+ const field='ncTVExpanded',history=host.history;
+ let closing=false;
+ const owns=()=>history.state?.[field]===key;
+ function open(){
+  if(closing)return;
+  if(!owns())history.pushState({...history.state,[field]:key},'',host.location.href);
+  show();
+ }
+ function close(){
+  hide();
+  if(owns()&&!closing){closing=true;history.back()}
+ }
+ function onPop(e){
+  closing=false;
+  if(e.state?.[field]===key)show();else hide();
+ }
+ host.addEventListener('popstate',onPop);
+ // A reload must not restore a stale expanded marker automatically.
+ if(owns()){const state={...history.state};delete state[field];history.replaceState(state,'',host.location.href)}
+ return {open,close};
+}
 export function mountHeaderTV(){
  const media=document.querySelector('.nc-header-media'),radio=document.getElementById('nc-radio');
  if(!media||!radio||media.querySelector('.cn-header-tv'))return;
@@ -81,13 +104,16 @@ export function mountHeaderTV(){
  header.append(playback,expand);
  function expanded(){return document.fullscreenElement===panel||panel.classList.contains('cn-tv-expanded')}
  function updateExpand(){const open=expanded(),label=open?'Salir de pantalla completa':'Pantalla completa';expand.title=label;expand.setAttribute('aria-label',label);expand.setAttribute('aria-pressed',String(open));expand.querySelector('svg').innerHTML=icons[open?'shrink':'expand'];expandText.textContent=open?'Salir':'Ampliar';}
- function closeExpanded(){if(document.fullscreenElement===panel){try{void document.exitFullscreen().catch(()=>{})}catch{}}panel.classList.remove('cn-tv-expanded');updateExpand();schedule()}
+ function showExpanded(){panel.classList.add('cn-tv-expanded');updateExpand()}
+ function hideExpanded(){if(!panel.classList.contains('cn-tv-expanded'))return;panel.classList.remove('cn-tv-expanded');updateExpand();schedule()}
+ const expandedHistory=tvExpansionHistory('header',showExpanded,hideExpanded);
+ function closeExpanded(){if(document.fullscreenElement===panel){try{void document.exitFullscreen().catch(()=>{})}catch{}}expandedHistory.close();updateExpand();schedule()}
  expand.onclick=async()=>{
   if(expanded()){closeExpanded();return}
   // Mobile uses a viewport-sized overlay, not native fullscreen: rotation
   // must not dismiss it or strand the document in a locked scroll state.
   if(!mobileDevice()){try{if(typeof panel.requestFullscreen==='function'){await panel.requestFullscreen();updateExpand();return}}catch{}}
-  panel.classList.add('cn-tv-expanded');updateExpand();
+  if(mobileDevice())expandedHistory.open();else showExpanded();
  };
  document.addEventListener('fullscreenchange',()=>{updateExpand();schedule()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('cn-tv-expanded'))closeExpanded()});
