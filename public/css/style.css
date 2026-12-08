@@ -490,3 +490,18 @@ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded)
  body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>img{grid-column:1;grid-row:1;aspect-ratio:2.08;width:100%;height:auto}
  body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>.lead-copy{grid-column:1;grid-row:2}
 }
+
+/* Mobile news only: a floating TV, collapsed by default. Desktop and cover keep their existing rules. */
+.oc-mobile-tv-toggle[hidden],.oc-mobile-tv-minimize[hidden]{display:none!important}
+body.cn-reading.cn-mobile-reading{padding-top:0!important}
+body.cn-reading.cn-mobile-reading .oc-mobile-tv-toggle:not([hidden]){position:fixed;z-index:1001;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border:1px solid #395345;border-radius:28px;background:#203b2d;color:#fff;font:750 15px/1.2 Montserrat,sans-serif;box-shadow:0 3px 14px #0003;cursor:pointer;touch-action:manipulation}
+body.cn-reading.cn-mobile-reading:not(.oc-mobile-tv-open) .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen){display:none!important}
+body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){position:fixed;z-index:1001;inset:auto max(10px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom,0px)) auto;width:min(350px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,1fr);grid-template-areas:"label" "screen" "remote";gap:5px;padding:8px;overflow:auto;box-sizing:border-box;border-radius:12px;box-shadow:0 5px 24px #0004;pointer-events:auto}
+body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{width:100%;max-width:100%;height:auto;max-height:30dvh;aspect-ratio:16/9;margin:0 auto}
+body.cn-reading.cn-mobile-reading .oc-mobile-tv-minimize:not([hidden]){display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;padding:0;border:1px solid #536057;border-radius:8px;background:#39453e;color:white;font:700 24px/1 sans-serif;cursor:pointer;touch-action:manipulation}
+body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label .cn-remote-expand{min-width:44px!important;padding:0 8px}
+body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-expand-text{display:none!important}
+@media (orientation:landscape) and (max-height:650px){
+ body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){width:min(550px,calc(100vw - 24px));grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"screen label" "screen remote"}
+ body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{max-height:42dvh}
+}
