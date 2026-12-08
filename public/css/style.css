@@ -310,3 +310,25 @@ body.cn-reading .cn-tv-remote svg{width:16px;height:16px}
 body.cn-reading .cn-tv-reading-label{display:block;font-size:11px;color:var(--muted);margin-top:6px}
 @media(max-width:1050px){.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"links links" "brand brand" "radio audio"}.cn-av-header .brand-seal{max-width:510px}}
 @media(max-width:650px){.nc-masthead .brandrow.cn-av-header,body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "radio" "audio"}.cn-header-tv-screen{min-height:0}.cn-av-header>.cn-header-audio{padding:12px}body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-areas:"links" "brand" "audio"}}
+
+/* Reading-only sound control and native player fallback. No cover redesign. */
+body.cn-reading .cn-header-tv-screen iframe{pointer-events:auto}
+body.cn-reading .cn-tv-reading-label{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:6px;color:var(--muted);font-size:11px}
+.cn-tv-reading-label .cn-remote-key{display:grid;place-items:center;width:29px;height:29px;padding:0;border:1px solid #536057;border-radius:50%;background:#39453e;color:#fff;cursor:pointer;flex:none}
+.cn-tv-reading-label .cn-remote-key[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.cn-tv-reading-label .cn-remote-key:disabled{opacity:.45;cursor:default}
+.cn-tv-reading-label .cn-remote-key svg{width:17px;height:17px}
+
+/* Explicit full-screen button, independent of the embedded player's tiny controls. */
+.cn-header-tv-label .cn-remote-expand{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:1px solid #536057;border-radius:50%;color:#fff;background:#39453e;cursor:pointer}
+.cn-header-tv-label .cn-remote-expand:hover,.cn-header-tv-label .cn-remote-expand:focus-visible{background:#536057;outline-offset:2px}
+.cn-header-tv-label .cn-remote-expand svg{width:16px;height:16px}
+.cn-header-tv:fullscreen,.cn-header-tv.cn-tv-expanded{display:flex!important;position:fixed!important;inset:0!important;z-index:99999!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:12px!important;box-sizing:border-box;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#17212a;color:#fff;border:0;border-radius:0;pointer-events:auto!important}
+.cn-header-tv:fullscreen .cn-header-tv-label,.cn-header-tv.cn-tv-expanded .cn-header-tv-label{width:100%;max-width:100%;color:#fff;margin:0;flex:none;justify-content:space-between}
+.cn-header-tv:fullscreen .cn-header-tv-screen,.cn-header-tv.cn-tv-expanded .cn-header-tv-screen{width:100%!important;min-height:0!important;max-height:none!important;height:auto!important;aspect-ratio:auto!important;flex:1 1 0;display:block;background:#000}
+.cn-header-tv:fullscreen .cn-header-tv-screen iframe,.cn-header-tv.cn-tv-expanded .cn-header-tv-screen iframe{width:100%;height:100%;pointer-events:auto!important}
+.cn-header-tv:fullscreen .cn-tv-remote,.cn-header-tv.cn-tv-expanded .cn-tv-remote{flex:none;margin:0 auto!important}
+.cn-header-tv:fullscreen .cn-tv-reading-label,.cn-header-tv.cn-tv-expanded .cn-tv-reading-label{color:#fff;flex:none;margin:0}
+.cn-header-tv:fullscreen .cn-remote-expand,.cn-header-tv.cn-tv-expanded .cn-remote-expand{width:40px;height:40px}
+
+.cn-header-tv:fullscreen .cn-header-tv-label strong,.cn-header-tv.cn-tv-expanded .cn-header-tv-label strong{color:#fff}

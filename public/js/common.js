@@ -1,5 +1,5 @@
 import {navMarkup} from './front.mjs?v=nc8-oc-tv1';
-import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=1';
+import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=2';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';

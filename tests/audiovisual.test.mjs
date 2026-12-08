@@ -5,3 +5,13 @@ import {stepChannel,articleTVSlot} from '../public/js/header-tv.mjs';
 import {navMarkup} from '../public/js/front.mjs';
 test('C5N es la primera señal; el mando recorre el catálogo sin salirse',()=>{assert.equal(defaultChannel[0],'C5N');assert.equal(channels[0][0],'C5N');assert.equal(stepChannel(0,-1,channels.length),channels.length-1);assert.equal(stepChannel(channels.length-1,1,channels.length),0);assert.match(navMarkup([]),/href="\/streaming.html">TV en vivo/);});
 test('TV lateral no modifica ni tapa las columnas del artículo',()=>{const s=articleTVSlot({right:777},{left:1041},{top:12,bottom:1500},{width:1342,height:628});assert.ok(s);assert.ok(s.left>=789);assert.ok(s.left+s.width<=1029);assert.equal(articleTVSlot({right:950},{left:1041},{top:12,bottom:1500},{width:1342,height:628}),null);});
+
+import fs from 'node:fs';
+test('TV lateral permanece visible al subir y bajar, sin invadir el artículo',()=>{
+ const article={right:777},sidebar={left:1041},viewport={width:1342,height:628};
+ const upper=articleTVSlot(article,sidebar,{top:500,bottom:1500},viewport);assert.ok(upper);assert.equal(upper.top,371);
+ const lower=articleTVSlot(article,sidebar,{top:-600,bottom:1500},viewport);assert.ok(lower);assert.equal(lower.top,12);
+ assert.equal(articleTVSlot(article,sidebar,{top:-1500,bottom:0},viewport),null);
+ const measured=articleTVSlot(article,sidebar,{top:500,bottom:1500},{...viewport,cardHeight:300});assert.equal(measured.top,316);
+});
+test('Mando: controles finales e identidad independiente',()=>{const s=fs.readFileSync(new URL('../public/js/header-tv.mjs',import.meta.url),'utf8');assert.match(s,/OTRO CHACO TV/);assert.match(s,/requestFullscreen/);assert.match(s,/player\.unMute\(\)/);assert.match(s,/oc:radio-start/);assert.doesNotMatch(s,/COMUNICANEA|cnplus:|Todos los canales|Señal oficial/);});

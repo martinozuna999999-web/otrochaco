@@ -4,11 +4,24 @@ export function syncHeaderTV(){syncMounted()}
  // Fit only inside unused space; never alter the article or related news columns.
 export function articleTVSlot(article,sidebar,main,viewport){
  const left=Math.max(12,Math.ceil(article.right)+12),right=Math.min(viewport.width-12,Math.floor(sidebar.left)-12);
- const width=Math.min(250,right-left),top=Math.max(12,Math.ceil(main.top));
- if(width<218||main.bottom<top+285||viewport.height<top+285)return null;
+ const width=Math.min(250,right-left),cardHeight=Math.ceil(Math.max(245,viewport.cardHeight||0));
+ if(width<218||viewport.height<cardHeight+24||main.bottom<12)return null;
+ const top=Math.max(12,Math.min(Math.ceil(main.top),viewport.height-cardHeight-12));
  return {left:left+Math.floor((right-left-width)/2),top,width};
 }
 export function stepChannel(index,delta,count){return count>0?((index+delta)%count+count)%count:0}
+let ytPromise;
+function youtubeAPI(){
+ if(window.YT?.Player)return Promise.resolve(window.YT);
+ if(ytPromise)return ytPromise;
+ ytPromise=new Promise(resolve=>{
+  const prior=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{try{if(typeof prior==='function')prior()}finally{resolve(window.YT?.Player?window.YT:null)}};
+  const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.async=true;script.onerror=()=>resolve(null);document.head.append(script);
+  setTimeout(()=>resolve(window.YT?.Player?window.YT:null),10000);
+ });
+ return ytPromise;
+}
 export function mountHeaderTV(){
  const media=document.querySelector('.nc-header-media'),radio=document.getElementById('nc-radio');
  if(!media||!radio||media.querySelector('.cn-header-tv'))return;
@@ -18,7 +31,7 @@ export function mountHeaderTV(){
  audioPanel.append(heading,radio);media.after(audioPanel);
  media.parentElement.classList.add('cn-av-header');
  const panel=document.createElement('section');panel.className='cn-header-tv';panel.setAttribute('aria-label','Televisión en vivo');
- panel.innerHTML='<div class="cn-header-tv-label"><strong>OTRO CHACO TV</strong><a href="/streaming.html">Todos los canales</a></div>';
+ panel.innerHTML='<div class="cn-header-tv-label"><strong>OTRO CHACO TV</strong></div>';
  media.prepend(panel);
  if(isTV)return;
  const screen=document.createElement('div');screen.className='cn-header-tv-screen';panel.append(screen);
@@ -29,7 +42,11 @@ export function mountHeaderTV(){
  const icons={
   power:'<path d="M12 2v10M6.1 5.8a9 9 0 1 0 11.8 0"/>',
   previous:'<path d="m15 18-6-6 6-6"/>',
-  next:'<path d="m9 18 6-6-6-6"/>'
+  next:'<path d="m9 18 6-6-6-6"/>',
+  sound:'<path d="M11 5 6 9H3v6h3l5 4V5ZM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>',
+  muted:'<path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 5 6m0-6-5 6"/>',
+  expand:'<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+  shrink:'<path d="M3 8h5V3m8 0v5h5M8 21v-5H3m18 0h-5v5"/>'
  };
  function remoteButton(kind,label){
   const b=document.createElement('button');b.type='button';b.className='cn-remote-key cn-remote-'+kind;b.title=label;b.setAttribute('aria-label',label);
@@ -38,24 +55,41 @@ export function mountHeaderTV(){
  controls.classList.add('cn-tv-remote');controls.setAttribute('role','group');controls.setAttribute('aria-label','Control remoto de televisión');
  const button=remoteButton('power','Encender televisión'),previous=remoteButton('previous','Canal anterior'),next=remoteButton('next','Canal siguiente');
  controls.append(button,previous,select,next);
- const source=document.createElement('a');source.className='cn-header-tv-source';source.target='_blank';source.rel='noopener noreferrer';source.textContent='Señal oficial';panel.querySelector('.cn-header-tv-label').append(source);
+ const expand=remoteButton('expand','Pantalla completa');
+ panel.querySelector('.cn-header-tv-label').append(expand);
+ function expanded(){return document.fullscreenElement===panel||panel.classList.contains('cn-tv-expanded')}
+ function updateExpand(){const open=expanded(),label=open?'Salir de pantalla completa':'Pantalla completa';expand.title=label;expand.setAttribute('aria-label',label);expand.setAttribute('aria-pressed',String(open));expand.querySelector('svg').innerHTML=icons[open?'shrink':'expand'];}
+ function closeExpanded(){if(document.fullscreenElement===panel){void document.exitFullscreen?.().catch(()=>{});}panel.classList.remove('cn-tv-expanded');updateExpand();schedule()}
+ expand.onclick=async()=>{
+  if(expanded()){closeExpanded();return}
+  try{if(typeof panel.requestFullscreen==='function'){await panel.requestFullscreen();updateExpand();return}}catch{}
+  panel.classList.add('cn-tv-expanded');updateExpand();
+ };
+ document.addEventListener('fullscreenchange',()=>{updateExpand();schedule()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('cn-tv-expanded'))closeExpanded()});
  function updatePower(){const label=active?'Apagar televisión':'Encender televisión';button.title=label;button.setAttribute('aria-label',label);button.setAttribute('aria-pressed',String(active));}
- let active=false,reading=!!document.querySelector('main.article-layout'),currentMain=null,raf=0;
- const quietLabel=document.createElement('span');quietLabel.className='cn-tv-reading-label';quietLabel.textContent='Sin sonido durante la lectura';panel.append(quietLabel);
- function play(automatic=false){
+ let active=false,reading=!!document.querySelector('main.article-layout'),currentMain=null,raf=0,muted=true,player=null,ready=false,frame=null;
+ const quietLabel=document.createElement('div');quietLabel.className='cn-tv-reading-label';panel.append(quietLabel);
+ const sound=remoteButton('muted','Activar sonido'),soundText=document.createElement('span');quietLabel.append(sound,soundText);
+ function updateSound(){const label=muted?'Activar sonido':'Silenciar televisión';sound.title=label;sound.setAttribute('aria-label',label);sound.setAttribute('aria-pressed',String(!muted));sound.disabled=!active;sound.querySelector('svg').innerHTML=icons[muted?'muted':'sound'];soundText.textContent=active?(muted?'Activar sonido':'Silenciar televisión'):'Televisión apagada';}
+ function clearPlayer(){ready=false;const old=player;player=null;frame=null;try{old?.destroy()}catch{}}
+ function setSound(value){muted=value;updateSound();if(!active)return;if(ready&&player){try{if(muted)player.mute();else{player.unMute();player.playVideo()}return}catch{}}play(false,muted)}
+ sound.onclick=()=>setSound(!muted);
+ function play(automatic=false,desiredMute=automatic||reading?true:muted){
   const ch=channels[Number(select.value)];if(!ch)return;
-  document.dispatchEvent(new Event('oc:tv-start'));
-  const frame=document.createElement('iframe');frame.title=ch[0]+' · Televisión en vivo';frame.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1'+((automatic||reading)?'&mute=1':'')+(reading?'&controls=0&disablekb=1':'');if(reading)frame.tabIndex=-1;frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';screen.replaceChildren(frame);source.href=ch[4];active=true;updatePower();
+  document.dispatchEvent(new Event('oc:tv-start'));clearPlayer();muted=desiredMute;
+  const node=document.createElement('iframe');frame=node;node.title=ch[0]+' · Televisión en vivo';node.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(muted?'&mute=1':'&mute=0');node.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';node.allowFullscreen=true;node.referrerPolicy='strict-origin-when-cross-origin';screen.replaceChildren(node);active=true;updatePower();updateSound();
+  void youtubeAPI().then(YT=>{if(!YT||!active||frame!==node)return;try{player=new YT.Player(node,{events:{onReady:e=>{if(frame!==node)return;ready=true;try{if(muted)e.target.mute();else e.target.unMute()}catch{}},onStateChange:e=>{if(frame!==node||!ready)return;try{muted=e.target.isMuted();updateSound()}catch{}},onAutoplayBlocked:()=>{if(frame===node){soundText.textContent='Activá el sonido en el reproductor'}}}})}catch{}});
  }
- function stop(){active=false;const label=document.createElement('span');label.textContent='Televisión en pausa';screen.replaceChildren(label);updatePower()}
- button.onclick=()=>active?stop():play();select.onchange=()=>play();
- const step=delta=>{select.value=String(stepChannel(Number(select.value),delta,channels.length));play()};
+ function stop(){active=false;clearPlayer();const label=document.createElement('span');label.textContent='Televisión en pausa';screen.replaceChildren(label);updatePower();updateSound()}
+ button.onclick=()=>active?stop():play(false,muted);select.onchange=()=>play(false,muted);
+ const step=delta=>{select.value=String(stepChannel(Number(select.value),delta,channels.length));play(false,muted)};
  previous.onclick=()=>step(-1);next.onclick=()=>step(1);
  document.addEventListener('oc:radio-start',stop);
  function layout(){
-  raf=0;if(!reading||!currentMain)return;
+  raf=0;if(!reading||!currentMain||expanded())return;
   const article=currentMain.querySelector('article'),sidebar=currentMain.querySelector('.right-sidebar');
-  const slot=article&&sidebar?articleTVSlot(article.getBoundingClientRect(),sidebar.getBoundingClientRect(),currentMain.getBoundingClientRect(),{width:document.documentElement.clientWidth,height:window.innerHeight}):null;
+  const slot=article&&sidebar?articleTVSlot(article.getBoundingClientRect(),sidebar.getBoundingClientRect(),currentMain.getBoundingClientRect(),{width:document.documentElement.clientWidth,height:window.innerHeight,cardHeight:panel.classList.contains('cn-tv-gap-visible')?panel.offsetHeight:0}):null;
   panel.classList.toggle('cn-tv-gap-visible',!!slot);
   if(slot){panel.style.setProperty('--tv-gap-left',slot.left+'px');panel.style.setProperty('--tv-gap-top',slot.top+'px');panel.style.setProperty('--tv-gap-width',slot.width+'px')}
  }
@@ -64,10 +98,11 @@ export function mountHeaderTV(){
  function sync(){
   const next=document.querySelector('main.article-layout'),wasReading=reading;
   reading=!!next;document.body.classList.toggle('cn-reading',reading);
+  if(next!==currentMain&&expanded())closeExpanded();
   if(next!==currentMain){observer?.disconnect();currentMain=next;if(next){observer?.observe(next);const a=next.querySelector('article'),s=next.querySelector('.right-sidebar');if(a)observer?.observe(a);if(s)observer?.observe(s)}}
-  // Recreate once at entry/exit to guarantee mute even if the previous
-  // embedded player had been unmuted manually. Keep channel and stop state.
-  if(wasReading!==reading&&active)play(true);
+  // Silence once on entering reading mode; preserve the reader's subsequent
+  // sound choice and the same iframe across article-to-article navigation.
+  if(!wasReading&&reading&&active)setSound(true);
   if(reading){layout();schedule()}else panel.classList.remove('cn-tv-gap-visible');
  }
  syncMounted=sync;window.addEventListener('resize',schedule,{passive:true});window.addEventListener('scroll',schedule,{passive:true});
