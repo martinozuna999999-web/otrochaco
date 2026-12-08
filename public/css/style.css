@@ -490,3 +490,20 @@ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded)
  body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>img{grid-column:1;grid-row:1;aspect-ratio:2.08;width:100%;height:auto}
  body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>.lead-copy{grid-column:1;grid-row:2}
 }
+
+/* TV desplegable: la lectura nunca queda debajo de un reproductor fijo. */
+.cn-tv-fold-toggle{display:none}
+.cn-header-tv.cn-tv-foldable .cn-tv-fold-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border:0;border-radius:6px;background:#07366B;color:#fff;font:700 13px/1.3 Montserrat,Arial,sans-serif;cursor:pointer;white-space:nowrap;touch-action:pan-y}
+.cn-header-tv.cn-tv-foldable.cn-tv-folded:not(.cn-tv-expanded):not(:fullscreen){display:block!important;width:100%;max-width:none;height:auto;min-height:0;padding:5px 9px;margin:0;border-radius:6px;box-shadow:none}
+.cn-header-tv.cn-tv-foldable.cn-tv-folded .cn-header-tv-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;min-height:36px}
+.cn-header-tv.cn-tv-folded .cn-header-tv-screen,.cn-header-tv.cn-tv-folded .cn-tv-remote,.cn-header-tv.cn-tv-folded .cn-tv-reading-label,.cn-header-tv.cn-tv-folded .cn-mobile-play,.cn-header-tv.cn-tv-folded .cn-remote-expand{display:none!important}
+.cn-header-tv.cn-tv-expanded .cn-tv-fold-toggle,.cn-header-tv:fullscreen .cn-tv-fold-toggle{display:none!important}
+body.nc-editorial-v12.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr) minmax(230px,34%);grid-template-areas:"links links" "brand audio" "radio radio";gap:6px 14px}
+body.cn-reading .nc-masthead .cn-av-header>.nc-header-media{position:static;grid-area:radio;width:100%;max-width:none;min-width:0;height:auto;pointer-events:auto;overflow:visible}
+body.cn-reading .cn-header-tv.cn-tv-foldable:not(.cn-tv-expanded):not(:fullscreen){display:block;position:static;inset:auto;width:100%;max-width:none;pointer-events:auto}
+body.cn-reading .cn-header-tv.cn-tv-foldable:not(.cn-tv-folded):not(.cn-tv-expanded):not(:fullscreen){max-width:560px;margin-inline:auto}
+body.cn-reading .cn-header-tv.cn-tv-foldable:not(.cn-tv-folded):not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{width:100%;height:auto;max-height:none;aspect-ratio:16/9}
+body.cn-reading .nc-header-media>.nc-header-social{display:none!important}
+body.nc-editorial-v12.cn-reading .nc-masthead .brandrow.cn-av-header.cn-touch-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "audio" "radio";gap:6px}
+@media(max-width:900px){body.nc-editorial-v12.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "audio" "radio"}}
+@media(max-width:460px){.cn-header-tv.cn-tv-foldable:not(.cn-tv-folded):not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{flex-wrap:wrap}.cn-header-tv.cn-tv-foldable:not(.cn-tv-folded):not(.cn-tv-expanded):not(:fullscreen) .cn-tv-fold-toggle{margin-left:auto}}
