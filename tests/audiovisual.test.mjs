@@ -27,3 +27,6 @@ test('Menú móvil: cuatro accesos principales y resto en Ver más',()=>{const h
 
 import {isArticleLink} from '../public/js/header-tv.mjs';
 test('Primer toque de noticia: solo enlaces locales a artículos',()=>{const origin='https://example.com';assert.ok(isArticleLink(new URL(origin+'/noticias/nota/'),origin));assert.ok(isArticleLink(new URL(origin+'/noticia.html?slug=nota'),origin));assert.equal(isArticleLink(new URL(origin+'/?seccion=Política'),origin),false);assert.equal(isArticleLink(new URL('https://elsewhere.test/noticias/nota/'),origin),false);});
+
+import {reconcileTVAudio} from '../public/js/header-tv.mjs';
+test('Audio no pierde la elección durante cambios de canal ni informes atrasados',()=>{const wanted={muted:false,volume:37};assert.deepEqual(reconcileTVAudio(wanted,{muted:true,volume:100},true),{state:wanted,pending:true});assert.deepEqual(reconcileTVAudio(wanted,wanted,true),{state:wanted,pending:false});assert.deepEqual(reconcileTVAudio(wanted,{muted:true,volume:37},false),{state:{muted:true,volume:37},pending:false});});
