@@ -15,3 +15,5 @@ test('TV lateral permanece visible al subir y bajar, sin invadir el artículo',(
  const measured=articleTVSlot(article,sidebar,{top:500,bottom:1500},{...viewport,cardHeight:300});assert.equal(measured.top,316);
 });
 test('Mando: controles finales e identidad independiente',()=>{const s=fs.readFileSync(new URL('../public/js/header-tv.mjs',import.meta.url),'utf8');assert.match(s,/OTRO CHACO TV/);assert.match(s,/requestFullscreen/);assert.match(s,/player\.unMute\(\)/);assert.match(s,/oc:radio-start/);assert.doesNotMatch(s,/COMUNICANEA|cnplus:|Todos los canales|Señal oficial/);});
+
+test('Cabecera de Otro Chaco: marca a la izquierda, radio al centro y TV a la derecha',()=>{const css=fs.readFileSync(new URL('../public/css/style.css',import.meta.url),'utf8');assert.ok(css.includes('grid-template-areas:"links links links" "brand audio radio"'));assert.ok(css.includes('grid-template-areas:"links links" "brand brand" "audio radio"'));assert.match(css,/\.cn-header-tv-label>a,\.cn-header-tv-label \.cn-header-tv-source\{display:none!important\}/);});

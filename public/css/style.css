@@ -268,7 +268,7 @@ body,body.nc-editorial-v12{background:var(--bg);color:var(--ink)}
 
 /* OTRO CHACO audiovisual: isolated header additions. Existing editorial palette,
    logo, navigation, article columns and news layout remain unchanged. */
-.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"links links links" "radio audio brand";gap:10px 16px;align-items:center}
+.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"links links links" "brand audio radio";gap:10px 16px;align-items:center}
 .cn-av-header>.nc-header-media{grid-area:radio;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 .cn-av-header>.cn-header-audio{grid-area:audio;min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:9px;padding:16px;border:1px solid var(--line);background:#fcfaf5;border-radius:7px}
 .cn-header-radio-label{font:800 11px/1.4 Montserrat,Arial,sans-serif;letter-spacing:.10em;color:var(--red)}
@@ -308,8 +308,8 @@ body.cn-reading .cn-tv-remote .cn-remote-key{width:29px;height:29px;flex-basis:2
 body.cn-reading .cn-tv-remote select{width:76px;height:29px}
 body.cn-reading .cn-tv-remote svg{width:16px;height:16px}
 body.cn-reading .cn-tv-reading-label{display:block;font-size:11px;color:var(--muted);margin-top:6px}
-@media(max-width:1050px){.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"links links" "brand brand" "radio audio"}.cn-av-header .brand-seal{max-width:510px}}
-@media(max-width:650px){.nc-masthead .brandrow.cn-av-header,body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "radio" "audio"}.cn-header-tv-screen{min-height:0}.cn-av-header>.cn-header-audio{padding:12px}body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-areas:"links" "brand" "audio"}}
+@media(max-width:1050px){.nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"links links" "brand brand" "audio radio"}.cn-av-header .brand-seal{max-width:510px}}
+@media(max-width:650px){.nc-masthead .brandrow.cn-av-header,body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-columns:minmax(0,1fr);grid-template-areas:"links" "brand" "audio" "radio"}.cn-header-tv-screen{min-height:0}.cn-av-header>.cn-header-audio{padding:12px}body.cn-reading .nc-masthead .brandrow.cn-av-header{grid-template-areas:"links" "brand" "audio"}}
 
 /* Reading-only sound control and native player fallback. No cover redesign. */
 body.cn-reading .cn-header-tv-screen iframe{pointer-events:auto}
@@ -332,3 +332,8 @@ body.cn-reading .cn-tv-reading-label{display:flex;align-items:center;justify-con
 .cn-header-tv:fullscreen .cn-remote-expand,.cn-header-tv.cn-tv-expanded .cn-remote-expand{width:40px;height:40px}
 
 .cn-header-tv:fullscreen .cn-header-tv-label strong,.cn-header-tv.cn-tv-expanded .cn-header-tv-label strong{color:#fff}
+
+/* OTRO CHACO: marca integrada, radio central y televisor a la derecha. */
+.nc-masthead .brandrow.cn-av-header>.brand{grid-area:brand;align-self:center;justify-content:center;min-width:0;width:100%;padding:0;border:0;background:transparent;box-shadow:none;border-radius:0}
+.nc-masthead .brandrow.cn-av-header>.brand .brand-seal{width:100%;max-width:510px;height:auto;background:transparent;border:0;box-shadow:none;object-fit:contain}
+.cn-header-tv-label>a,.cn-header-tv-label .cn-header-tv-source{display:none!important}
