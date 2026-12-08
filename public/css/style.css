@@ -377,3 +377,20 @@ body.cn-mobile-reading .cn-header-tv-label .cn-remote-expand{flex:0 0 40px;width
  .cn-header-tv.cn-tv-expanded .cn-tv-remote{grid-area:remote;flex-wrap:wrap;width:100%;border-radius:10px}
  .cn-header-tv.cn-tv-expanded .cn-tv-reading-label{grid-area:sound}
 }
+
+/* Compact public mobile navigation. Desktop menu remains untouched. */
+.nc-masthead .nav .nav-mobile{display:none}
+@media(max-width:850px), (pointer:coarse) and (max-height:600px) and (max-width:1100px){
+ .nc-masthead .nav>.wrap:has(>.nav-mobile){display:block;overflow:visible;min-width:0;padding-inline:8px}
+ .nc-masthead .nav>.wrap:has(>.nav-mobile)>:not(.nav-mobile){display:none!important}
+ .nc-masthead .nav .nav-mobile{display:flex;width:100%;align-items:stretch;justify-content:space-between;gap:0;position:relative;min-width:0}
+ .nc-masthead .nav .nav-mobile>a,.nc-masthead .nav .nav-mobile-more>summary{display:flex;align-items:center;justify-content:center;font-size:clamp(10px,3vw,13px);font-weight:800;line-height:1.2;letter-spacing:0;text-transform:none;white-space:nowrap;padding:13px 5px;min-height:44px;list-style:none;cursor:pointer;margin:0}
+ .nc-masthead .nav .nav-mobile>a{flex:1 1 auto;min-width:0}
+ .nav-mobile-more{flex:0 0 auto;position:static}
+ .nav-mobile-more>summary::-webkit-details-marker{display:none}
+ .nav-mobile-more>summary::after{content:'⌄';margin-left:4px}
+ .nc-masthead .nav .nav-mobile-more:not([open])>.nav-mobile-panel{display:none!important}
+ .nc-masthead .nav .nav-mobile-panel{position:absolute;top:100%;right:0;width:min(100%,360px);max-height:55vh;max-height:55dvh;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:var(--bg);border:1px solid var(--line);box-shadow:0 8px 22px #0003;z-index:1100;padding:5px}
+ .nc-masthead .nav .nav-mobile-panel a{display:block;color:var(--navy-dark);font-size:13px;font-weight:700;line-height:1.3;text-transform:none;white-space:normal;overflow-wrap:anywhere;min-height:42px;padding:10px;margin:0;border-bottom:1px solid var(--line)}
+ .nc-masthead .nav .nav-mobile-panel a.active,.nc-masthead .nav .nav-mobile-panel a:hover{background:var(--red);color:#fff}
+}

@@ -24,7 +24,7 @@ export function startNavigation(afterPage){
    document.querySelector('main').replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));
    document.body.dataset.page=type==='home'?'home':'';document.body.dataset.front=type==='home'?(target.searchParams.has('seccion')||target.searchParams.has('q')?'listing':'cover'):'';document.title=doc.title;current=target;
    for(const selector of ['link[rel="canonical"]','meta[name="description"]','meta[property^="og:"]','script[type="application/ld+json"]']){document.head.querySelectorAll(selector).forEach(n=>n.remove());doc.head.querySelectorAll(selector).forEach(n=>document.head.append(document.importNode(n,true)));}
-   document.querySelector('.nav-more')?.removeAttribute('open');window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}
+   document.querySelectorAll('.nav-more,.nav-mobile-more').forEach(d=>d.removeAttribute('open'));window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}
    delete document.body.dataset.ncQueryPending;root.ncPublishHeadlines?.();init(root,target,type,articleId(doc),type==='home');
   }catch(e){if(id!==seq||e.name==='AbortError')return;console.warn('Navegación NC:',e);location.href=actual(target);}finally{if(id===seq)document.querySelector('main')?.removeAttribute('aria-busy');}
  }

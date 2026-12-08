@@ -17,13 +17,21 @@ export function frontMarkup(items,link,src){
 }
 
 // Un único renderizador para el HTML compilado y las actualizaciones en el navegador.
+function mobileNavMarkup(categories){
+ const names=[...new Map(categories.filter(c=>c?.name&&c.enabled!==false&&c.enabled!=='false').map(c=>[String(c.name).trim().toLocaleLowerCase('es-AR'),String(c.name).trim()])).values()];
+ const preferred=['Actualidad','Política','Economía'];
+ const visible=preferred.map(n=>names.find(x=>x.toLocaleLowerCase('es-AR')===n.toLocaleLowerCase('es-AR'))).filter(Boolean);
+ const rest=names.filter(n=>!visible.includes(n)&&n!=='Columnistas'&&n!=='Clasificados'&&n!=='TV en vivo');
+ const link=n=>`<a href="/?seccion=${encodeURIComponent(n)}">${esc(n)}</a>`;
+ return '<div class="nav-mobile" role="group" aria-label="Navegación móvil"><a href="/">Portada</a>'+visible.map(link).join('')+'<details class="nav-mobile-more"><summary>Ver más</summary><div class="nav-mobile-panel">'+rest.map(link).join('')+'<a href="/streaming.html">TV en vivo</a><a href="/?seccion=Columnistas">Columnistas</a><a href="/clasificados.html">Clasificados</a></div></details></div>';
+}
 export function navMarkup(categories){
  const featured=['Actualidad','Policiales','Política','Economía','Sociedad','Locales','Interior','Educación','Salud','Deportes','Cultura','Opinión','Columnistas'];
  const cats=categories?.length?[...categories.filter(c=>c.name!=='Columnistas'),{name:'Columnistas'}]:featured.map(name=>({name}));
  const ordered=[...cats].sort((a,b)=>{const ai=featured.indexOf(a.name),bi=featured.indexOf(b.name);return (ai<0?100:ai)-(bi<0?100:bi);});
  const primary=ordered.filter(c=>featured.includes(c.name)),extra=ordered.filter(c=>!featured.includes(c.name));
  const link=c=>`<a href="/?seccion=${encodeURIComponent(c.name)}">${esc(c.name)}</a>`;
- return '<a href="/">Portada</a>'+primary.map(link).join('')+(extra.length?`<details class="nav-more"><summary>Más secciones</summary><div class="nav-more-panel">${extra.map(link).join('')}</div></details>`:'')+'<a href="/streaming.html">TV en vivo</a><a href="/clasificados.html">Clasificados</a>';
+ return '<a href="/">Portada</a>'+primary.map(link).join('')+(extra.length?`<details class="nav-more"><summary>Más secciones</summary><div class="nav-more-panel">${extra.map(link).join('')}</div></details>`:'')+'<a href="/streaming.html">TV en vivo</a><a href="/clasificados.html">Clasificados</a>'+mobileNavMarkup(ordered);
 }
 export function bannerMarkup(b,src,wide=false){if(!b)return wide?`<div class="ad-banner"><strong>Tu marca puede estar aquí</strong><span>PUBLICIDAD · Anunciá en OTRO CHACO</span><a href="/publicidad.html">Consultar espacios</a></div>`:`<div class="ad-slot"><span>PUBLICIDAD</span><b>Tu marca puede estar aquí</b><small>Anunciá en OTRO CHACO</small><a href="/publicidad.html">Consultar espacios</a></div>`;
  const url=/^https:\/\//i.test(b.url||'')?b.url:'/publicidad.html';return `<div class="ad-card"><span>PUBLICIDAD</span><a href="${esc(url)}" target="_blank" rel="noopener sponsored noreferrer">${b.image?`<img src="${esc(src(b.image))}" alt="${esc(b.title)}">`:`<strong>${esc(b.title)}</strong>`}</a></div>`;
