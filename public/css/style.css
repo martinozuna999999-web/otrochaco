@@ -394,3 +394,47 @@ body.cn-mobile-reading .cn-header-tv-label .cn-remote-expand{flex:0 0 40px;width
  .nc-masthead .nav .nav-mobile-panel a{display:block;color:var(--navy-dark);font-size:13px;font-weight:700;line-height:1.3;text-transform:none;white-space:normal;overflow-wrap:anywhere;min-height:42px;padding:10px;margin:0;border-bottom:1px solid var(--line)}
  .nc-masthead .nav .nav-mobile-panel a.active,.nc-masthead .nav .nav-mobile-panel a:hover{background:var(--red);color:#fff}
 }
+
+/* Touch TV: independent, finger-sized controls; desktop remote unchanged. */
+.cn-mobile-play,.cn-expand-text{display:none!important}
+.cn-header-tv.cn-touch-tv{--touch-key:44px}
+.cn-header-tv.cn-touch-tv .cn-header-tv-label{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;min-width:0}
+.cn-header-tv.cn-touch-tv .cn-header-tv-label strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+.cn-header-tv.cn-touch-tv .cn-header-tv-label .cn-mobile-play,.cn-header-tv.cn-touch-tv .cn-header-tv-label .cn-remote-expand{display:flex!important;align-items:center;justify-content:center;gap:5px;min-width:44px;min-height:44px;width:auto;height:44px;flex:0 0 auto;padding:0 10px;background:#39453e;color:#fff;border:1px solid #536057;border-radius:8px;touch-action:manipulation}
+.cn-header-tv.cn-touch-tv .cn-expand-text{display:inline!important;font-size:12px;font-weight:750;white-space:nowrap}
+.cn-header-tv.cn-touch-tv .cn-header-tv-label .cn-mobile-play svg,.cn-header-tv.cn-touch-tv .cn-header-tv-label .cn-remote-expand svg{width:20px;height:20px}
+.cn-header-tv.cn-touch-tv .cn-header-tv-controls.cn-tv-remote{width:max-content;max-width:100%;padding:4px;gap:5px;flex-wrap:nowrap;margin:5px auto!important}
+.cn-header-tv.cn-touch-tv .cn-header-tv-controls.cn-tv-remote .cn-remote-key,.cn-header-tv.cn-touch-tv .cn-tv-reading-label .cn-remote-key{width:44px;height:44px;min-width:44px;min-height:44px;flex:0 0 44px;touch-action:manipulation}
+.cn-header-tv.cn-touch-tv .cn-header-tv-controls.cn-tv-remote select{width:clamp(64px,22vw,128px);min-width:64px;max-width:none;height:44px;font-size:14px;padding:3px 5px;flex:0 1 auto;touch-action:manipulation}
+.cn-header-tv.cn-touch-tv .cn-tv-remote svg,.cn-header-tv.cn-touch-tv .cn-tv-reading-label svg{width:21px;height:21px}
+.cn-header-tv.cn-touch-tv .cn-tv-reading-label{display:flex!important;align-items:center;justify-content:center;gap:6px;margin:0;color:var(--muted);font-size:12px}
+.cn-header-tv.cn-touch-tv .cn-header-tv-screen{min-height:0;aspect-ratio:16/9;width:100%;height:auto;overflow:hidden}
+.cn-header-tv.cn-touch-tv .cn-header-tv-screen iframe{display:block;width:100%;height:100%;pointer-events:auto}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "screen screen" "remote sound";align-items:center;gap:4px 5px;padding:5px 8px;max-width:100%;width:100%;left:0;right:0;top:0;overflow:visible}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{grid-area:label;margin:0}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{grid-area:screen;width:min(100%,320px,44dvh);height:auto;max-height:25dvh;aspect-ratio:16/9;margin:0 auto}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-remote{grid-area:remote;margin:0 auto!important}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label{grid-area:sound;margin:0}
+body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label>span{display:none}
+@media(orientation:landscape){
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;grid-template-areas:"screen label label" "screen remote sound";align-items:center;gap:4px 6px}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{grid-area:label;margin:0}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{grid-area:screen;width:min(100%,calc(36dvh * 16 / 9));max-height:36dvh;margin:0 auto}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-remote{grid-area:remote;margin:0 auto!important}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label{grid-area:sound;margin:0}
+ .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label>span{display:none}
+ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){grid-template-columns:minmax(0,1fr) max-content auto;grid-template-areas:"screen label label" "screen remote sound"}
+ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{width:min(100%,calc(36dvh * 16 / 9));max-height:36dvh}
+}
+/* Explicit expanded state only; the exit is in the frame, not the video. */
+.cn-header-tv.cn-touch-tv.cn-tv-expanded{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"label label" "screen screen" "remote sound";height:100dvh!important;max-height:100dvh!important;padding:8px!important;gap:6px!important;overflow:hidden!important;align-items:center}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-label{grid-area:label;width:100%;margin:0}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-screen{grid-area:screen;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-tv-remote{grid-area:remote;margin:0 auto!important;flex-wrap:nowrap}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-tv-reading-label{grid-area:sound;color:#fff}
+.cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-tv-reading-label>span{display:none}
+@media(orientation:landscape) and (max-height:600px){
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded{grid-template-columns:minmax(0,1fr) 234px;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"screen label" "screen remote" "screen sound"}
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-tv-remote{width:100%;flex-wrap:wrap;border-radius:10px}
+ .cn-header-tv.cn-touch-tv.cn-tv-expanded .cn-header-tv-label strong{font-size:11px}
+}

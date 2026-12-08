@@ -1,5 +1,5 @@
 import {channels,defaultChannel} from './tv-channels.mjs?v=2';
-import {youtubeAPI,readTVAudio,applyTVAudio} from './header-tv.mjs?v=4';
+import {youtubeAPI,readTVAudio,applyTVAudio} from './header-tv.mjs?v=10';
 const root=document.getElementById('cn-tv');
 if(root){
  const $=id=>document.getElementById(id),screen=$('tv-screen'),initial=screen.firstElementChild.cloneNode(true),title=$('tv-title'),status=$('tv-status'),source=$('tv-source'),stop=$('tv-stop'),list=$('tv-channels'),filters=$('tv-filters');
@@ -18,7 +18,7 @@ if(root){
   if(ready&&player&&frame){try{applyTVAudio(player,audio);player.loadVideoById(ch[3]);applyTVAudio(player,audio);frame.title=ch[0]+' · Reproductor oficial';reused=true}catch{}}
   if(!reused){
    ready=false;try{player?.destroy()}catch{}player=null;
-   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=true;iframe.referrerPolicy='strict-origin-when-cross-origin';
+   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow='autoplay; encrypted-media; picture-in-picture';iframe.allowFullscreen=false;iframe.referrerPolicy='strict-origin-when-cross-origin';
    screen.replaceChildren(iframe);
    void youtubeAPI().then(YT=>{if(!YT||frame!==iframe||!selected)return;try{player=new YT.Player(iframe,{events:{onReady:e=>{if(frame!==iframe)return;ready=true;applyTVAudio(e.target,audio)}}})}catch{}});
   }title.textContent=ch[0];status.textContent='Señal del canal. Si no reproduce, consultá su transmisión oficial.';source.href=ch[4];source.hidden=false;stop.hidden=false;render();if(!automatic&&innerWidth<=850)screen.scrollIntoView({block:'start',behavior:'smooth'});
