@@ -482,3 +482,11 @@ body.cn-reading.cn-mobile-reading .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded)
 .cn-header-tv .cn-tv-remote .cn-remote-sound[aria-pressed=true]{background:#16833F;border-color:#16833F;color:#fff}
 .cn-header-tv .cn-tv-remote .cn-remote-sound:disabled{opacity:.5;cursor:default}
 .cn-header-tv .cn-tv-remote{min-width:0}
+
+/* Portada de escritorio: mismo encuadre horizontal que la vista previa editorial.
+   La disposición móvil y el ajuste de foto elegido por el editor no se modifican. */
+@media(min-width:581px){
+ body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card{grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+ body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>img{grid-column:1;grid-row:1;aspect-ratio:2.08;width:100%;height:auto}
+ body.nc-editorial-v12[data-page="home"] .nc-front-leads .lead-card>.lead-copy{grid-column:1;grid-row:2}
+}
