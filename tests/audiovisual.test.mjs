@@ -20,3 +20,5 @@ test('Cabecera de Otro Chaco: marca a la izquierda, radio al centro y TV a la de
 
 import {readTVAudio,applyTVAudio,mobileReading} from '../public/js/header-tv.mjs';
 test('TV: conserva volumen y silencio entre canales; móvil mantiene señal visible',()=>{const calls=[];const player={isMuted:()=>false,getVolume:()=>37,setVolume:v=>calls.push(v),unMute:()=>calls.push('sound'),mute:()=>calls.push('mute')};const state=readTVAudio(player);assert.deepEqual(state,{muted:false,volume:37});applyTVAudio(player,state);assert.deepEqual(calls,[37,'sound']);assert.deepEqual(readTVAudio(null,state),state);assert.equal(mobileReading(390),true);assert.equal(mobileReading(1342),false);});
+
+test('Rotación móvil conserva el modo móvil incluso en horizontal ancho',()=>{assert.equal(mobileReading(960,390,true),true);assert.equal(mobileReading(390,960,true),true);assert.equal(mobileReading(1366,768,false),false);assert.equal(mobileReading(1366,900,true),false)});

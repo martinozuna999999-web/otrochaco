@@ -1,10 +1,10 @@
 import {navMarkup} from './front.mjs?v=nc8-oc-tv1';
-import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=4';
+import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=9';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
 import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=nc8';
-import {startNavigation} from './continuous/navigation.js?v=oc-profile1';
+import {startNavigation} from './continuous/navigation.js?v=oc-tv5';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[

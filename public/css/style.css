@@ -347,3 +347,33 @@ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullsc
 body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label{margin-top:3px}
 body.cn-reading.cn-mobile-reading .cn-remote-key{min-width:32px;min-height:32px}
 body:not(.cn-reading) .cn-tv-reading-label{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px;color:var(--muted);font-size:11px}
+
+/* Public edition: no administrative counters, even in older cached markup. */
+#news-count{display:none!important}
+/* Orientation-safe mobile TV. The same iframe stays mounted; no scroll lock. */
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen){width:100vw;max-width:100vw;right:auto;top:0;left:0;overflow:visible}
+body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{width:min(100%,calc(31dvh * 16 / 9));height:auto;max-height:31dvh;aspect-ratio:16/9;margin-inline:auto}
+body.cn-mobile-reading .cn-header-tv-label{display:flex;flex-wrap:nowrap;min-width:0;gap:6px}
+body.cn-mobile-reading .cn-header-tv-label strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.cn-mobile-reading .cn-header-tv-label .cn-remote-expand{flex:0 0 40px;width:40px;height:40px;min-width:40px;min-height:40px;margin-left:auto}
+@media(orientation:landscape){
+ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"screen label" "screen remote" "screen sound";align-items:center;gap:3px 10px;padding:4px 10px}
+ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{grid-area:screen;width:min(100%,calc(42dvh * 16 / 9));height:auto;max-height:42dvh;aspect-ratio:16/9;margin:0 auto}
+ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-label{grid-area:label;margin:0}
+ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-remote{grid-area:remote;margin:0 auto}
+ body.cn-reading.cn-mobile-reading .cn-header-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-tv-reading-label{grid-area:sound;margin:0}
+}
+/* Expanded mode uses the dynamic viewport, survives rotation and keeps its own exit button. */
+.cn-header-tv.cn-tv-expanded{display:flex!important;position:fixed!important;top:0!important;left:0!important;right:auto!important;bottom:auto!important;width:100vw!important;height:100dvh!important;max-width:100vw!important;max-height:100dvh!important;overflow:hidden!important;gap:4px!important;padding:6px!important;z-index:2147483000!important}
+.cn-header-tv.cn-tv-expanded .cn-header-tv-label{display:flex;flex:none;width:100%;gap:8px;margin:0;align-items:center;min-height:36px}
+.cn-header-tv.cn-tv-expanded .cn-header-tv-label .cn-remote-expand{flex:0 0 40px;width:40px;height:40px;margin-left:auto}
+.cn-header-tv.cn-tv-expanded .cn-header-tv-label strong{color:white}
+.cn-header-tv.cn-tv-expanded .cn-header-tv-screen{flex:1 1 0;min-height:0!important;height:auto!important;width:100%!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important}
+.cn-header-tv.cn-tv-expanded .cn-tv-reading-label{display:flex!important;align-items:center;justify-content:center;color:#fff;flex:none;margin:0}
+@media(orientation:landscape) and (max-height:500px){
+ .cn-header-tv.cn-tv-expanded{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(145px,23%);grid-template-rows:auto 1fr auto;grid-template-areas:"video heading" "video remote" "video sound";align-items:center}
+ .cn-header-tv.cn-tv-expanded .cn-header-tv-screen{grid-area:video;height:100%!important;min-height:0!important}
+ .cn-header-tv.cn-tv-expanded .cn-header-tv-label{grid-area:heading;flex-wrap:wrap;justify-content:flex-end}
+ .cn-header-tv.cn-tv-expanded .cn-tv-remote{grid-area:remote;flex-wrap:wrap;width:100%;border-radius:10px}
+ .cn-header-tv.cn-tv-expanded .cn-tv-reading-label{grid-area:sound}
+}
