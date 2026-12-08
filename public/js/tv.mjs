@@ -5,6 +5,11 @@ if(root){
  const $=id=>document.getElementById(id),screen=$('tv-screen'),initial=screen.firstElementChild.cloneNode(true),title=$('tv-title'),status=$('tv-status'),source=$('tv-source'),stop=$('tv-stop'),list=$('tv-channels'),filters=$('tv-filters');
  let selected=null,category='Todos',player=null,ready=false,frame=null,audio={muted:true,volume:100};
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n};
+ const stage=screen.closest('.tv-stage'),expand=make('button','Ampliar','btn outline tv-directory-expand');expand.type='button';expand.setAttribute('aria-pressed','false');stage.append(expand);
+ const touch=()=>innerWidth<=850||((navigator.maxTouchPoints>0||matchMedia('(pointer: coarse)').matches)&&Math.min(window.screen.width,window.screen.height)<=850);
+ function closeExpanded(){stage.classList.remove('tv-directory-expanded');expand.textContent='Ampliar';expand.setAttribute('aria-pressed','false')}
+ expand.onclick=()=>{if(stage.classList.contains('tv-directory-expanded')){closeExpanded();return}stage.classList.add('tv-directory-expanded');expand.textContent='Salir de pantalla completa';expand.setAttribute('aria-pressed','true')};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeExpanded()});
  function render(){
   filters.replaceChildren();for(const c of ['Todos',...new Set(channels.map(a=>a[1]))]){const b=make('button',c);b.type='button';b.setAttribute('aria-pressed',String(category===c));b.onclick=()=>{category=c;render()};filters.append(b)}
   list.replaceChildren();for(const ch of channels.filter(a=>category==='Todos'||a[1]===category)){const b=make('button','','tv-channel');b.type='button';b.setAttribute('aria-pressed',String(selected===ch));const mark=make('span',ch[2],'tv-channel-mark'),info=make('span');info.append(make('b',ch[0]),make('small',ch[1]));b.append(mark,info);b.onclick=()=>play(ch);list.append(b)}
@@ -18,12 +23,12 @@ if(root){
   if(ready&&player&&frame){try{applyTVAudio(player,audio);player.loadVideoById(ch[3]);applyTVAudio(player,audio);frame.title=ch[0]+' · Reproductor oficial';reused=true}catch{}}
   if(!reused){
    ready=false;try{player?.destroy()}catch{}player=null;
-   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs=0&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow='autoplay; encrypted-media; picture-in-picture';iframe.allowFullscreen=false;iframe.referrerPolicy='strict-origin-when-cross-origin';
+   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs='+(touch()?'0':'1')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow=touch()?"autoplay; encrypted-media; fullscreen 'none'":"autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';
    screen.replaceChildren(iframe);
    void youtubeAPI().then(YT=>{if(!YT||frame!==iframe||!selected)return;try{player=new YT.Player(iframe,{events:{onReady:e=>{if(frame!==iframe)return;ready=true;applyTVAudio(e.target,audio)}}})}catch{}});
   }title.textContent=ch[0];status.textContent='Señal del canal. Si no reproduce, consultá su transmisión oficial.';source.href=ch[4];source.hidden=false;stop.hidden=false;render();if(!automatic&&innerWidth<=850)screen.scrollIntoView({block:'start',behavior:'smooth'});
  }
- stop.onclick=()=>{if(ready&&player)audio=readTVAudio(player,audio);ready=false;frame=null;try{player?.destroy()}catch{}player=null;selected=null;screen.replaceChildren(initial.cloneNode(true));title.textContent='Tu ventana a la televisión argentina';status.textContent='Seleccioná un canal.';source.hidden=true;stop.hidden=true;render()};
+ stop.onclick=()=>{closeExpanded();if(ready&&player)audio=readTVAudio(player,audio);ready=false;frame=null;try{player?.destroy()}catch{}player=null;selected=null;screen.replaceChildren(initial.cloneNode(true));title.textContent='Tu ventana a la televisión argentina';status.textContent='Seleccioná un canal.';source.hidden=true;stop.hidden=true;render()};
  document.addEventListener('oc:radio-start',()=>{if(selected)stop.click()});
  play(defaultChannel,true);
 }
