@@ -33,7 +33,7 @@ if(root){
    ready=false;try{player?.destroy()}catch{}player=null;
    const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';
    if(ch[3]==='cm-music'){
-    iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';player=mountCineMateMusic(iframe,audio,state=>{if(frame===iframe&&selected&&typeof state.muted==='boolean')capture()});ready=true;screen.replaceChildren(iframe);
+    iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';player=mountCineMateMusic(iframe,audio,state=>{if(frame===iframe&&selected){if(state.audioBlocked)audioPending=true;if(typeof state.muted==='boolean')capture()}});ready=true;screen.replaceChildren(iframe);
    }else{
    iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs='+(touch()?'0':'1')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow=touch()?"autoplay; encrypted-media; fullscreen 'none'":"autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';
    screen.replaceChildren(iframe);
