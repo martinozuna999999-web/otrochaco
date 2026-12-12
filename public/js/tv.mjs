@@ -1,5 +1,5 @@
-import {channels,defaultChannel} from './tv-channels.mjs?v=2';
-import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio,tvExpansionHistory} from './header-tv.mjs?v=14';
+import {channels,defaultChannel} from './tv-channels.mjs?v=3';
+import {youtubeAPI,readTVAudio,applyTVAudio,reconcileTVAudio,tvExpansionHistory,mountCineMateMusic} from './header-tv.mjs?v=14';
 const root=document.getElementById('cn-tv');
 if(root){
  const $=id=>document.getElementById(id),screen=$('tv-screen'),initial=screen.firstElementChild.cloneNode(true),title=$('tv-title'),status=$('tv-status'),source=$('tv-source'),stop=$('tv-stop'),list=$('tv-channels'),filters=$('tv-filters');
@@ -22,18 +22,23 @@ if(root){
  function settle(node=frame){for(const delay of [180,650,1400])setTimeout(()=>{if(!selected||frame!==node||!ready||!audioPending)return;capture();if(audioPending)apply()},delay)}
  document.addEventListener('click',e=>{if(!selected||e.isTrusted===false||e.defaultPrevented||e.button!==0||e.target.closest?.('.cn-header-audio,#nc-radio,.nc-promo-play,#tv-stop,.tv-channel'))return;capture();if(!audioChoice||(!audio.muted&&audioPending)){audioChoice=true;audio.muted=false;audioPending=true;if(ready&&player){apply();try{player.playVideo()}catch{}settle()}else play(selected,false)}},true);
  function play(ch,automatic=false){
-  if(!/^[A-Za-z0-9_-]{11}$/.test(ch[3]))return;
+  if(ch[3]!=='cm-music'&&!/^[A-Za-z0-9_-]{11}$/.test(ch[3]))return;
   document.dispatchEvent(new Event('oc:tv-start'));selected=ch;
   capture();
   if(!automatic&&!audioChoice){audioChoice=true;audio.muted=false}
   audioPending=true;
   let reused=false;
-  if(ready&&player&&frame){try{apply();player.loadVideoById(ch[3]);apply();settle();frame.title=ch[0]+' · Reproductor oficial';reused=true}catch{}}
+  if(ch[3]!=='cm-music'&&ready&&player&&frame&&typeof player.loadVideoById==='function'){try{apply();player.loadVideoById(ch[3]);apply();settle();frame.title=ch[0]+' · Reproductor oficial';reused=true}catch{}}
   if(!reused){
    ready=false;try{player?.destroy()}catch{}player=null;
-   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs='+(touch()?'0':'1')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow=touch()?"autoplay; encrypted-media; fullscreen 'none'":"autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';
+   const iframe=make('iframe');frame=iframe;iframe.title=ch[0]+' · Reproductor oficial';
+   if(ch[3]==='cm-music'){
+    iframe.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';player=mountCineMateMusic(iframe,audio,state=>{if(frame===iframe&&selected&&typeof state.muted==='boolean')capture()});ready=true;screen.replaceChildren(iframe);
+   }else{
+   iframe.src='https://www.youtube-nocookie.com/embed/'+ch[3]+'?autoplay=1&playsinline=1&fs='+(touch()?'0':'1')+'&enablejsapi=1&origin='+encodeURIComponent(location.origin)+(audio.muted?'&mute=1':'&mute=0');iframe.allow=touch()?"autoplay; encrypted-media; fullscreen 'none'":"autoplay; encrypted-media; picture-in-picture; fullscreen";iframe.allowFullscreen=!touch();iframe.referrerPolicy='strict-origin-when-cross-origin';
    screen.replaceChildren(iframe);
    void youtubeAPI().then(YT=>{if(!YT||frame!==iframe||!selected)return;try{player=new YT.Player(iframe,{events:{onReady:e=>{if(frame!==iframe)return;player=e.target;ready=true;apply();settle()},onStateChange:e=>{if(frame!==iframe||!ready)return;if(e.data===1){if(audioPending){apply();settle()}else capture()}},onAutoplayBlocked:()=>{if(frame===iframe)audioPending=true}}})}catch{}});
+   }
   }title.textContent=ch[0];status.textContent='Señal del canal. Si no reproduce, consultá su transmisión oficial.';source.href=ch[4];source.hidden=false;stop.hidden=false;render();if(!automatic&&innerWidth<=850)screen.scrollIntoView({block:'start',behavior:'smooth'});
  }
  stop.onclick=()=>{closeExpanded();capture();ready=false;frame=null;try{player?.destroy()}catch{}player=null;selected=null;screen.replaceChildren(initial.cloneNode(true));title.textContent='Tu ventana a la televisión argentina';status.textContent='Seleccioná un canal.';source.hidden=true;stop.hidden=true;render()};
