@@ -6,7 +6,19 @@ const known={'/':'home','/index.html':'home','/noticia.html':'live','/noticia':'
 function kind(u){return u.origin===location.origin&&(known[u.pathname]||(/^\/noticias\/[a-z0-9-]+\/?$/i.test(u.pathname)?'article':null));}
 function actual(u){return u.pathname+u.search+u.hash;}
 function articleId(doc){const s=[...doc.querySelectorAll('script:not([src])')].map(x=>x.textContent).find(x=>x.includes('window.NC_ARTICLE_ID='));try{return JSON.parse(s.match(/window\.NC_ARTICLE_ID\s*=\s*("(?:[^"\\]|\\.)*")/)[1]);}catch{return '';}}
-async function updateAds(root){const points=[['ad-top','cabecera'],['ad-inline','entre-noticias'],['ad-side','lateral'],['ad-article','lateral']];if(!points.some(([id])=>root.querySelector('#'+id)))return;try{const data=await getPublicBanners();if(!data||!root.isConnected)return;for(const [id,pos] of points){const el=root.querySelector('#'+id),a=data.find(x=>x.placement===pos);if(el&&a&&/^https:\/\//i.test(a.image)){el.innerHTML=`<div class="ad-card"><span>PUBLICIDAD</span><a target="_blank" rel="noopener sponsored noreferrer" href="${escaped(/^https:\/\//i.test(a.url)?a.url:'/publicidad.html')}"><img loading="lazy" decoding="async" src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.title||'Publicidad')}"></a></div>`;}}}catch{}}
+async function updateAds(root){
+ const points=[['ad-top','cabecera'],['ad-inline','entre-noticias'],['ad-side','lateral'],['ad-article','lateral']];
+ if(!points.some(([id])=>root.querySelector('#'+id)))return;
+ try{
+  const data=await getPublicBanners();if(!data||!root.isConnected)return;
+  for(const [id,pos] of points){
+   const el=root.querySelector('#'+id),a=data.find(x=>x.placement===pos);if(!el||!a)continue;
+   const image=mediaUrl(a.image),url=/^https:\/\//i.test(a.url)?a.url:'/publicidad.html',title=escaped(a.title||'Publicidad');
+   const content=image?`<a target="_blank" rel="noopener sponsored noreferrer" href="${escaped(url)}"><img loading="lazy" decoding="async" src="${escaped(image)}" alt="${title}"></a>`:`<strong>${title}</strong>`;
+   el.innerHTML=`<div class="ad-card"><span>PUBLICIDAD</span>${content}</div>`;
+  }
+ }catch{}
+}
 export function startNavigation(afterPage){
  if(!kind(new URL(location.href))||!document.querySelector('.site-header')||!document.querySelector('main'))return;
  let seq=0,controller,current=new URL(location.href);
