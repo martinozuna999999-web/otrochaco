@@ -7,12 +7,10 @@ export async function init(root,url,breaking,articleIdFromHtml){
 const $=s=>root.querySelector(s)||(breaking?.matches(s)?breaking:breaking?.querySelector(s))||null;
 const q=url.searchParams,section=q.get('seccion')||'',term=(q.get('q')||'').trim().toLocaleLowerCase('es-AR');
 if(root.isConnected)document.body.dataset.front=section||term?'listing':'cover';
-// Preferimos el HTML estático cuando está actualizado; si GitHub no publicó aún, abrimos la noticia en vivo.
-let compiled=new Map();
-const link=a=>{
-  const s=compiled.get(a.id);
-  return s&&s.updatedAt===a.updatedAt?'/noticias/'+encodeURIComponent(a.slug)+'/':'/noticia.html?slug='+encodeURIComponent(a.slug);
-};
+// A published HTML article is the fastest, canonical reading path. Editorial timestamp
+// differences must never send a reader back through the slower live Apps Script bridge.
+let compiled=new Set();
+const link=a=>compiled.has(a.slug)?'/noticias/'+encodeURIComponent(a.slug)+'/':'/noticia.html?slug='+encodeURIComponent(a.slug);
 
 const src=value=>mediaUrl(value,location.origin,{relative:true})||'/images/placeholder.svg';
 let articles=[], lastData=null;
@@ -59,8 +57,8 @@ function render(data){
  const snapshot=directory
    ?await fetch('/data/list.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).catch(()=>staticSnapshot)
    :await getStatic();
- if(snapshot)compiled=new Map((snapshot.articles||[]).map(a=>[a.id,a]));
- const initial=directory?(Array.isArray(snapshot?.columnists)?snapshot:(Array.isArray(liveSnapshot?.columnists)?liveSnapshot:null)):(liveSnapshot||snapshot);
+ if(snapshot)compiled=new Set((snapshot.articles||[]).map(a=>a.slug).filter(Boolean));
+ const initial=directory?(Array.isArray(snapshot?.columnists)?snapshot:(Array.isArray(liveSnapshot?.columnists)?liveSnapshot:null)):(snapshot||liveSnapshot);
  if(initial)render(initial);
  else if(!root.querySelector('.lead-card')||section||term)render({articles:[],settings:{},banners:[]});
  // Never replace a populated static page with an unavailable response. Subsequent
