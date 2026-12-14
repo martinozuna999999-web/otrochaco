@@ -1,4 +1,4 @@
-import {editorialBarMarkup} from './front.mjs?v=nc8';
+import {editorialBarMarkup} from './front.mjs?v=oc-clean3';
 const timezone='America/Argentina/Cordoba';
 const dateFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const timeFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -27,7 +27,7 @@ function normalize(items){const seen=new Set();return (Array.isArray(items)?item
 function render(items){
  const stories=normalize(items);const key=JSON.stringify(stories);if(key===signature){pending=null;return;}
  if(signature&&paused&&ticker.matches(':focus-within')){pending=items;return;}pending=null;signature=key;
- const entries=stories.length?stories:[{title:'Ver portada',url:'/'}];
+ const entries=stories;ticker.hidden=!stories.length;
  for(let i=0;i<groups.length;i++){const fragment=document.createDocumentFragment();for(const story of entries){const a=document.createElement('a');a.className='nc-ticker-link';a.href=story.url;a.textContent=story.title;if(i)a.tabIndex=-1;fragment.append(a);}groups[i].replaceChildren(fragment);}
  ticker.classList.toggle('nc-ticker-empty',!stories.length);size();
 }
@@ -43,7 +43,7 @@ document.addEventListener('nc:headlines',e=>{const news=normalize(e.detail);if(n
 // Periodic refresh uses the small published index, never Apps Script. Failed requests retain the last headlines.
 let headlinesBusy=false;async function refreshHeadlines(){if(headlinesBusy||document.hidden)return;headlinesBusy=true;try{const r=await fetch('/data/list.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.articles))return;const news=normalize(d.articles.filter(a=>a.status==='published'&&a.slug&&(!a.expiresAt||[true,'true'].includes(a.permanent)||Date.parse(a.expiresAt)>Date.now())).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'})));const key=JSON.stringify(news);if(news.length&&key!==staticSignature){staticSignature=key;render(news);}}catch{}finally{headlinesBusy=false;}}
 void refreshHeadlines();setInterval(refreshHeadlines,120000);
-let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{const r=await fetch('/api/weather',{signal:AbortSignal.timeout(8000)});const data=await r.json();if(!r.ok||!data.ok||!Number.isFinite(data.temperature))throw Error();weather.textContent=`${Math.round(data.temperature)} °C · ${data.condition}${Number.isFinite(data.humidity)?' · Humedad '+Math.round(data.humidity)+' %':''}`;weather.title='Estimación meteorológica para '+new Date(data.validAt).toLocaleString('es-AR',{timeZone:timezone});}catch{weather.textContent='Tiempo no disponible';}finally{refreshing=false;}}
+let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{const r=await fetch('/api/weather',{signal:AbortSignal.timeout(8000)});const data=await r.json();if(!r.ok||!data.ok||!Number.isFinite(data.temperature))throw Error();weather.textContent=`${Math.round(data.temperature)} °C · ${data.condition}${Number.isFinite(data.humidity)?' · Humedad '+Math.round(data.humidity)+' %':''}`;weather.closest('.nc-weather').hidden=false;weather.title='Estimación meteorológica para '+new Date(data.validAt).toLocaleString('es-AR',{timeZone:timezone});}catch{/* Retain the last valid weather reading; no technical notice to readers. */}finally{refreshing=false;}}
 // No bloquea la portada ni depende de Apps Script. Se consulta después de inicializar el documento.
 if(document.readyState==='complete')setTimeout(refresh,500);else window.addEventListener('load',()=>setTimeout(refresh,500),{once:true});setInterval(()=>{if(!document.hidden)void refresh();},15*60*1000);
 document.addEventListener('click',e=>{if(e.target.closest('.nc-promo-play')){const b=document.querySelector('#nc-radio .nc-play');if(b&&b.getAttribute('aria-label')!=='Pausar radio')b.click();}});

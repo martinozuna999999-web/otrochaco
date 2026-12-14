@@ -505,3 +505,7 @@ body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:no
  body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen){width:min(550px,calc(100vw - 24px));grid-template-columns:minmax(0,1fr) minmax(260px,auto);grid-template-areas:"screen label" "screen remote"}
  body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:not(.cn-tv-expanded):not(:fullscreen) .cn-header-tv-screen{max-height:42dvh}
 }
+
+/* Reading surface: no redundant return links or unfinished editorial widgets. */
+.article-layout article > .back{display:none!important}
+.article-layout .comments[hidden],.article-layout .right-sidebar[hidden],.nc-weather[hidden],.nc-ticker[hidden]{display:none!important}

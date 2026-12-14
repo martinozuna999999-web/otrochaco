@@ -17,7 +17,10 @@ function cachedArticle(){
  }catch{}return null;
 }
 function showArticle(a){
- if(root.isConnected)document.title=a.title+' | OTRO CHACO';
+ root.dataset.articleTitle=a.title+' | OTRO CHACO';
+ if(root.isConnected)document.title=root.dataset.articleTitle;
+ $('.comments').hidden=false;
+ const sidebar=$('.right-sidebar');if(sidebar)sidebar.hidden=false;
  const source=a.sourceName&&a.sourceUrl&&a.showSource!==false&&a.showSource!=='false'?`<a href="${escaped(a.sourceUrl)}" target="_blank" rel="noopener noreferrer nofollow">Fuente: ${escaped(a.sourceName)}</a>`:'';
  $('#live-article').innerHTML=`<div class="eyebrow">${escaped(a.category||'Actualidad')}</div><h1 class="article-title">${escaped(a.title)}</h1>${a.subtitle?`<p class="article-subtitle">${escaped(a.subtitle)}</p>`:''}<div class="byline">${a.columnistId?`<a href="/?seccion=Columnistas&autor=${encodeURIComponent(a.columnistId)}">${escaped(a.authorName)}</a>`:escaped(a.authorName||'Redacción OTRO CHACO')} · ${escaped(humanDate(a.publishedAt))}</div>${a.image?`<figure class="article-hero"><img src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.imageAlt||a.title)}">${source?`<figcaption class="source">${source}</figcaption>`:''}</figure>`:source?`<div class="source">${source}</div>`:''}<div class="article-body">${richHtml(a.body||'',mediaUrl)}</div>`;
  if(a.columnistId)void fetch('/api/news?revisar=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{const el=$('#live-article');if(el&&root.isConnected&&el.querySelector('.article-body')&&!el.querySelector('[data-author-box]')){const p=d.data?.columnists?.find(p=>p.id===a.columnistId);if(p){const box=document.createElement('div');box.dataset.authorBox='1';box.innerHTML=authorBox(p,mediaUrl);el.append(box);}}}).catch(()=>{});
@@ -37,12 +40,8 @@ async function loadRelated(a){
 async function main(){
  if(!/^[a-z0-9-]{3,120}$/.test(slug))throw Error('Dirección de noticia inválida.');
  const early=cachedArticle();
- if(early){showArticle(early);void loadComments(early);void loadRelated(early);}
- try{
-   const fresh=await load();
-   if(!early||fresh.updatedAt!==early.updatedAt||fresh.body!==early.body||fresh.image!==early.image)showArticle(fresh);
-   if(!early){void loadComments(fresh);void loadRelated(fresh);}
- }catch(e){if(early)console.warn('No se pudo actualizar la noticia desde la red:',e);else throw e;}
+ if(early){showArticle(early);void loadComments(early);void loadRelated(early);return;}
+ const fresh=await load();showArticle(fresh);void loadComments(fresh);void loadRelated(fresh);
 }
-await main().catch(e=>{$('#live-article').innerHTML='<h1>Noticia no disponible</h1><p>'+escaped(e.message)+'</p><p><a href="/">Volver a la portada</a></p>';$('.comments').hidden=true;});
+await main().catch(e=>{console.warn('Noticia:',e);root.dataset.articleTitle='Noticia no disponible | OTRO CHACO';$('#live-article').innerHTML='<h1 class="article-title">Noticia no disponible</h1><p>Intentá nuevamente en unos instantes.</p>';$('.comments').hidden=true;});
 }
