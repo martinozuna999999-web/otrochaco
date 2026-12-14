@@ -538,3 +538,19 @@ body.nc-editorial-v12 .article-layout .article-hero img{display:block;width:100%
  body.nc-editorial-v12 .article-layout .article-title{font-size:clamp(30px,8.1vw,38px)}
  body.nc-editorial-v12 .article-layout .article-body{font-size:17px;line-height:1.8}
 }
+
+/* Tarjetas de redes sociales: únicamente el panel Seguinos de la portada. */
+.nc-social-panel .nc-social-list{display:grid;gap:10px;margin:12px 0 16px}
+.nc-social-panel .nc-social-list a.nc-social-card{position:relative;isolation:isolate;display:grid;grid-template-columns:36px minmax(0,1fr) 23px;align-items:center;gap:9px;min-height:78px;padding:12px 10px;background:#fff;border:1px solid #e5e8ec;border-radius:12px;box-shadow:0 3px 9px #17233212;overflow:hidden;text-decoration:none;transition:box-shadow .18s,border-color .18s}
+.nc-social-card:before{content:"";position:absolute;z-index:-1;bottom:-34px;right:-27px;width:95px;height:58px;border:12px solid #d9eafb;border-radius:50%;background:#eaf4ff;pointer-events:none}
+.nc-social-card .nc-social-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:white}
+.nc-social-card[data-network="facebook"] .nc-social-icon{background:linear-gradient(145deg,#168aff,#0866d8)}
+.nc-social-card[data-network="instagram"] .nc-social-icon{background:radial-gradient(circle at 28% 95%,#ffd76a 0,#ff8b32 24%,#e52675 48%,#8e31b9 73%,#4b65dc 100%)}
+.nc-social-card .nc-social-icon svg{width:27px;height:27px;display:block}
+.nc-social-card .nc-social-copy{display:block;min-width:0;padding-left:9px;border-left:1px solid #e0e5eb}
+.nc-social-card .nc-social-name{display:block;color:#07366b;font-size:16px;line-height:1.25;font-weight:800}
+.nc-social-card .nc-social-description{display:block;color:#354253;font-size:12px;font-weight:400;line-height:1.45;margin-top:4px;overflow-wrap:break-word}
+.nc-social-card .nc-social-arrow{width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#e7f2fc;color:#0755a3;font-size:17px;line-height:1}
+.nc-social-panel .nc-social-list a.nc-social-card:hover{border-color:#a5c7e5;box-shadow:0 5px 13px #17233222}
+.nc-social-panel .nc-social-list a.nc-social-card:focus-visible{outline:2px solid #0755a3;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.nc-social-panel .nc-social-list a.nc-social-card{transition:none}}

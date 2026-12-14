@@ -4,7 +4,21 @@ const dateFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,weekday:'lon
 const timeFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 let socialSettings={};
 const networks=[['facebookUrl','Facebook','facebook.com'],['instagramUrl','Instagram','instagram.com'],['youtubeUrl','YouTube','youtube.com']];
-export function updateSocialPanel(settings=socialSettings){socialSettings=settings;const panel=document.querySelector('.nc-social-panel');if(!panel)return;const list=panel.querySelector('.nc-social-list');list.replaceChildren();for(const [key,label,host] of networks){try{const u=new URL(settings[key]);if(u.protocol!=='https:'||!(u.hostname===host||u.hostname.endsWith('.'+host)))continue;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label+' →';list.append(a);}catch{}}panel.hidden=!list.childElementCount;}
+const socialCards={
+ facebookUrl:{network:'facebook',description:'Noticias, coberturas y debates con nuestra comunidad.',icon:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M14 22v-9h3l.5-3.5H14V7.3c0-1 .3-1.8 1.8-1.8H18V2.4c-.4-.1-1.5-.2-2.7-.2-2.8 0-4.8 1.7-4.8 4.9v2.4H7.3V13h3.2v9z"/></svg>'},
+ instagramUrl:{network:'instagram',description:'Así vivimos el Chaco en fotos y videos.',icon:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.4" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>'}
+};
+function decorateSocialLink(a,key,label){
+ const card=socialCards[key];if(!card){a.textContent=label+' →';return;}
+ a.className='nc-social-card';a.dataset.network=card.network;
+ const icon=document.createElement('span');icon.className='nc-social-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML=card.icon;
+ const copy=document.createElement('span');copy.className='nc-social-copy';
+ const name=document.createElement('span');name.className='nc-social-name';name.textContent=label;
+ const description=document.createElement('span');description.className='nc-social-description';description.textContent=card.description;copy.append(name,description);
+ const arrow=document.createElement('span');arrow.className='nc-social-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='→';
+ a.append(icon,copy,arrow);
+}
+export function updateSocialPanel(settings=socialSettings){socialSettings=settings;const panel=document.querySelector('.nc-social-panel');if(!panel)return;const list=panel.querySelector('.nc-social-list');list.replaceChildren();for(const [key,label,host] of networks){try{const u=new URL(settings[key]);if(u.protocol!=='https:'||!(u.hostname===host||u.hostname.endsWith('.'+host)))continue;const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';decorateSocialLink(a,key,label);list.append(a);}catch{}}panel.hidden=!list.childElementCount;}
 export function mountEditorialBar(){const header=document.querySelector('.site-header');if(!header||header.dataset.ncBarMounted)return;header.dataset.ncBarMounted='1';
 let bar=header.querySelector('.nc-editorial-bar');if(!bar){bar=document.createElement('div');bar.className='nc-editorial-bar';bar.innerHTML=editorialBarMarkup;header.append(bar);}
 const date=bar.querySelector('.nc-date'),clock=bar.querySelector('.nc-clock'),weather=bar.querySelector('.nc-weather-value');
