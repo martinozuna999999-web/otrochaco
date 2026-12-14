@@ -1,8 +1,9 @@
+import {getPublishedIndex} from '../published-index.mjs?v=1';
 import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=oc-profile1';
 import {mediaUrl} from '../media-url.mjs';
 let staticSnapshot=null,staticRequest=null,liveSnapshot=null,liveRequest=null,liveAt=0,staticAt=0;
-function getStatic(){if(staticSnapshot&&Date.now()-staticAt<60000)return Promise.resolve(staticSnapshot);return staticRequest??=fetch('/data/list.json',{signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).then(d=>{staticAt=Date.now();return staticSnapshot=d;}).catch(()=>staticSnapshot).finally(()=>staticRequest=null);}
-function getLive(){if(liveSnapshot&&Date.now()-liveAt<60000)return Promise.resolve(liveSnapshot);return liveRequest??=fetch('/api/news').then(async r=>{const v=await r.json();if(!r.ok||!v.ok||!Array.isArray(v.data?.articles))throw Error('Noticias no disponibles');liveAt=Date.now();return liveSnapshot=v.data;}).catch(()=>null).finally(()=>liveRequest=null);}
+function getStatic(){return getPublishedIndex().then(d=>d?(staticSnapshot=d):staticSnapshot);}
+function getLive(){if(liveSnapshot&&Date.now()-liveAt<60000)return Promise.resolve(liveSnapshot);return liveRequest??=fetch('/api/news',{signal:AbortSignal.timeout(12000)}).then(async r=>{const v=await r.json();if(!r.ok||!v.ok||!Array.isArray(v.data?.articles))throw Error('Noticias no disponibles');liveAt=Date.now();return liveSnapshot=v.data;}).catch(()=>null).finally(()=>liveRequest=null);}
 export async function init(root,url,breaking,articleIdFromHtml){
 const $=s=>root.querySelector(s)||(breaking?.matches(s)?breaking:breaking?.querySelector(s))||null;
 const q=url.searchParams,section=q.get('seccion')||'',term=(q.get('q')||'').trim().toLocaleLowerCase('es-AR');
@@ -53,7 +54,7 @@ function render(data){
  const directory=section==='Columnistas';
  const pending=directory
    ?fetch('/api/news?revisar=1',{cache:'no-store'}).then(async r=>{const v=await r.json();if(!r.ok||!v.ok||!Array.isArray(v.data?.articles)||!Array.isArray(v.data?.columnists))return null;return v.data;}).catch(()=>null)
-   :getLive();
+   :null;
  const snapshot=directory
    ?await fetch('/data/list.json',{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Índice no disponible');return r.json();}).catch(()=>staticSnapshot)
    :await getStatic();
@@ -63,5 +64,7 @@ function render(data){
  else if(!root.querySelector('.lead-card')||section||term)render({articles:[],settings:{},banners:[]});
  // Never replace a populated static page with an unavailable response. Subsequent
  // updates patch only changed slots; an identical index preserves the image DOM.
- void pending.then(fresh=>{if(fresh&&fresh!==initial)render(fresh);});
+ const refresh=()=>{void (pending||getLive()).then(fresh=>{if(fresh&&fresh!==initial&&root.isConnected)render(fresh);});};
+ if(directory)void pending.then(fresh=>{if(fresh&&fresh!==initial)render(fresh);});
+ else if(typeof requestIdleCallback==='function')requestIdleCallback(refresh,{timeout:1500});else setTimeout(refresh,250);
 }

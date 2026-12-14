@@ -1,10 +1,11 @@
+import {getPublishedIndex} from './published-index.mjs?v=1';
 import {navMarkup} from './front.mjs?v=oc-nav1';
 import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=15';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
-import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-clean3';
-import {startNavigation} from './continuous/navigation.js?v=oc-clean3';
+import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-speed4';
+import {startNavigation} from './continuous/navigation.js?v=oc-speed4';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[
@@ -37,8 +38,7 @@ if(publicPage){
  mountRadio({autoplay:false});mountHeaderTV();mountEditorialBar();renderHeaderSocial();
 }
 async function loadPublicSettings(){try{
- const resp=await fetch('/data/list.json',{cache:'default'});if(!resp.ok)throw Error();
- const d=await resp.json(),s=d.settings||{},cats=d.categories||[];
+ const d=await getPublishedIndex();if(!d)return;const s=d.settings||{},cats=d.categories||[];
  updateSocialPanel(s);renderHeaderSocial(s);
  document.dispatchEvent(new CustomEvent('nc:headlines',{detail:(d.articles||[]).filter(a=>a.slug&&a.status==='published').slice(0,8).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'}))}));
  const nav=document.querySelector('.nav>.wrap');
