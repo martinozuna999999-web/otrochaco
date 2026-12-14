@@ -1,5 +1,5 @@
 import {getPublishedIndex} from './published-index.mjs?v=1';
-import {editorialBarMarkup} from './front.mjs?v=oc-clean3';
+import {editorialBarMarkup} from './front.mjs?v=oc-editorial8';
 const timezone='America/Argentina/Cordoba';
 const dateFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const timeFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});

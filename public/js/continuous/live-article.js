@@ -1,5 +1,5 @@
 import {getPublishedIndex} from '../published-index.mjs?v=1';
-import {authorBox,relatedMarkup,articleVideo} from '../front.mjs?v=oc-reader7';
+import {authorBox,relatedMarkup,articleVideo} from '../front.mjs?v=oc-editorial8';
 import {mediaUrl} from '../media-url.mjs';
 import {api,escaped,user,notify as baseNotify,humanDate} from '../api.js?v=nc8';
 import {richHtml} from '../richtext.mjs';

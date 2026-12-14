@@ -527,3 +527,54 @@ body.nc-editorial-v12:not(.staff-editor) .reader-ad-slot:not(:has(> .ad-card)),
 .article-layout .article-title,.article-layout .article-subtitle{overflow-wrap:break-word}
 .article-layout .article-body img{max-width:100%;height:auto}
 @media(max-width:580px){.article-layout .article-body a{overflow-wrap:anywhere}}
+
+/* Editorial hierarchy: scoped to the public newspaper, without altering masthead,
+   broadcast controls, administrative previews or editorial inline formatting. */
+body.nc-editorial-v12 .home-stories,
+body.nc-editorial-v12 .article-layout{
+ --oc-headline:Georgia,'Times New Roman',serif;
+ --oc-reading:Montserrat,Arial,sans-serif;
+ --oc-editorial-ink:#18212a;
+ --oc-editorial-muted:#485666;
+}
+body.nc-editorial-v12 .home-stories .lead-card h2,
+body.nc-editorial-v12 .home-stories .news-card h3,
+body.nc-editorial-v12 .home-stories .nc-latest-item h3,
+body.nc-editorial-v12 .article-layout .article-title{
+ font-family:var(--oc-headline);font-weight:700;color:var(--oc-editorial-ink);overflow-wrap:break-word;
+}
+body.nc-editorial-v12 .home-stories .lead-card h2{font-size:clamp(30px,3.2vw,48px);line-height:1.1;letter-spacing:-.025em;margin:6px 0 9px}
+body.nc-editorial-v12 .home-stories .news-card h3{font-size:clamp(19px,1.8vw,25px);line-height:1.2;letter-spacing:-.015em;margin:6px 0 8px}
+body.nc-editorial-v12 .home-stories .nc-latest-item h3{font-size:clamp(17px,1.5vw,21px);line-height:1.24;letter-spacing:-.015em}
+body.nc-editorial-v12 .home-stories .lead-card p{font-size:17px;line-height:1.55;color:var(--oc-editorial-muted)}
+body.nc-editorial-v12 .home-stories .news-card p{font-size:14px;line-height:1.55;color:var(--oc-editorial-muted)}
+body.nc-editorial-v12 .home-stories .news-card small,
+body.nc-editorial-v12 .home-stories .nc-latest-item small{font-size:12px;line-height:1.4;color:var(--oc-editorial-muted)}
+body.nc-editorial-v12 .home-stories .section-head h2{font:700 clamp(25px,2.6vw,34px)/1.15 var(--oc-headline)!important;color:#07366B;letter-spacing:-.02em}
+body.nc-editorial-v12 .home-stories .nc-latest h2{font:700 clamp(24px,2.4vw,30px)/1.15 var(--oc-headline);text-transform:none;letter-spacing:-.02em}
+body.nc-editorial-v12 .home-stories .nc-latest-item .eyebrow{color:#16833F}
+body.nc-editorial-v12 .article-layout .article-title{font-size:clamp(34px,4.1vw,56px);line-height:1.12;letter-spacing:-.025em;margin:10px 0 16px;text-wrap:pretty}
+body.nc-editorial-v12 .article-layout .article-subtitle{font-family:var(--oc-reading);font-size:clamp(18px,1.9vw,22px);font-weight:500;line-height:1.5;color:var(--oc-editorial-muted);margin:0 0 20px}
+body.nc-editorial-v12 .article-layout .eyebrow{font-size:12px;letter-spacing:.08em;color:#16833F}
+body.nc-editorial-v12 .article-layout .byline{font-size:13px;line-height:1.5;color:var(--oc-editorial-muted);padding:12px 0 0;margin-bottom:22px}
+body.nc-editorial-v12 .article-layout .article-body{font-family:var(--oc-reading);font-size:clamp(17px,1.5vw,19px);line-height:1.8;letter-spacing:normal;color:var(--oc-editorial-ink)}
+body.nc-editorial-v12 .article-layout .article-body p{margin:0 0 1.15em}
+body.nc-editorial-v12 .article-layout .article-body h2,
+body.nc-editorial-v12 .article-layout .article-body h3{font-family:var(--oc-headline);font-weight:700;color:#07366B;line-height:1.3;margin:1.35em 0 .5em}
+body.nc-editorial-v12 .article-layout .article-body h2{font-size:clamp(24px,2.4vw,30px)}
+body.nc-editorial-v12 .article-layout .article-body h3{font-size:clamp(21px,2vw,25px)}
+body.nc-editorial-v12 .article-layout .article-body blockquote{border-left-color:#16833F;color:var(--oc-editorial-muted);margin:1.5em 0;padding-left:1em}
+body.nc-editorial-v12 .article-layout .article-hero{margin:0 0 28px}
+body.nc-editorial-v12 .article-layout .article-hero img{display:block;width:100%;height:auto;max-height:min(720px,78vh);object-fit:contain;border-radius:5px}
+body.nc-editorial-v12 .article-layout .source,
+body.nc-editorial-v12 .article-layout .article-hero figcaption{font-size:13px;line-height:1.5;color:var(--oc-editorial-muted)}
+body.nc-editorial-v12 .article-layout .source a{color:#07366B}
+@media(max-width:580px){
+ body.nc-editorial-v12 .home-stories .lead-card h2{font-size:clamp(28px,7.5vw,36px)}
+ body.nc-editorial-v12 .home-stories .news-card h3,
+ body.nc-editorial-v12 .home-stories .nc-latest-item h3{font-size:18px}
+ body.nc-editorial-v12 .article-layout{padding-top:22px}
+ body.nc-editorial-v12 .article-layout .article-title{font-size:clamp(30px,8.1vw,38px)}
+ body.nc-editorial-v12 .article-layout .article-body{font-size:17px;line-height:1.8}
+ body.nc-editorial-v12 .article-layout .article-body p:not([style]){text-align:start;hyphens:none}
+}
