@@ -74,8 +74,14 @@ function buildIndex(){
   fs.writeFileSync(path.join(out,'index.html'),page);
 }
 function sitemap(){const urls=[`${base}/`,`${base}/comunidad.html`,`${base}/clasificados.html`,`${base}/streaming.html`,...valid.map(a=>base+articleUrl(a))];fs.writeFileSync(path.join(out,'sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(url=>`<url><loc>${esc(url)}</loc></url>`).join('')}</urlset>`);}
+// News sitemap: only original editorial articles, with their actual publication dates.
+function newsSitemapXml(articles,base,esc,now=Date.now()){
+ const recent=articles.filter(a=>{const date=Date.parse(a.publishedAt);return a.origin==='original'&&Number.isFinite(date)&&date<=now&&date>=now-48*60*60*1000;}).sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)).slice(0,1000);
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">\n'+recent.map(a=>`<url><loc>${esc(base+'/noticias/'+encodeURIComponent(a.slug)+'/')}</loc><news:news><news:publication><news:name>OTRO CHACO</news:name><news:language>es</news:language></news:publication><news:publication_date>${new Date(a.publishedAt).toISOString()}</news:publication_date><news:title>${esc(a.title)}</news:title></news:news></url>`).join('\n')+'\n</urlset>\n';
+}
 const clean=valid.map(({__row,body,...rest})=>rest);
 fs.writeFileSync(path.join(out,'data/list.json'),JSON.stringify({...raw,articles:clean}));
 await generateSocialPreviews();
 writeArticles();buildIndex();sitemap();
+fs.writeFileSync(path.join(out,'news-sitemap.xml'),newsSitemapXml(valid,base,esc));
 console.log(`OTRO CHACO compilado: ${valid.length} noticias; ${raw.banners?.length||0} banners.`);

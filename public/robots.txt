@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://otrochaco.com.ar/sitemap.xml
+Sitemap: https://otrochaco.com.ar/news-sitemap.xml
