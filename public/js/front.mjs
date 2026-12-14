@@ -69,3 +69,21 @@ export function columnistsMarkup(profiles,link,src,author='',term='',page=1){
  return `<section class="panel" style="grid-column:1/-1"><div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;padding:12px">${p.image?`<img loading="lazy" alt="${esc(p.name)}" src="${esc(src(p.image))}" style="width:130px;height:160px;object-fit:cover">`:''}<div style="flex:1;min-width:180px"><h2><a href="${esc(profileUrl(p))}">${esc(p.name)}</a></h2>${p.profession?`<p><strong>${esc(p.profession)}</strong></p>`:''}<p style="white-space:pre-line">${esc(author?p.bio:short(p.bio||'',450))}</p>${author&&socials?`<p>${socials}</p>`:''}${author&&works.length?`<h3>Obras y proyectos</h3>${works.map(w=>`<div style="display:flex;gap:14px;margin:16px 0">${https(w.image)?`<img loading="lazy" decoding="async" src="${esc(src(w.image))}" alt="" style="width:80px;object-fit:contain;align-self:start">`:''}<div><strong>${esc(w.title)}</strong><p>${esc(w.description||'')}</p>${https(w.url)?`<a href="${esc(w.url)}" target="_blank" rel="noopener noreferrer">Consultar obra o proyecto →</a>`:''}</div></div>`).join('')}`:''}<h3>${author?'Columnas publicadas':'Últimas columnas'}</h3>${items.length?items.map(c=>`<div style="margin:12px 0"><a href="${esc(link(c))}"><strong>${esc(c.title)}</strong></a><br><small class="muted">${esc(dateAR(c.publishedAt))}</small></div>`).join(''):'<p class="muted">Todavía no ha publicado columnas.</p>'}${author?`<p>${n>1?`<a href="${esc(profileUrl(p,n-1))}">← Anterior</a> · `:''}Página ${n} de ${pages}${n<pages?` · <a href="${esc(profileUrl(p,n+1))}">Siguiente →</a>`:''}</p><a href="/?seccion=Columnistas">← Todos los columnistas</a>`:`<a href="${esc(profileUrl(p))}"><strong>Ver perfil y todas sus columnas →</strong></a>`}</div></div></section>`;
  }).join('');
 }
+
+// Reading recommendations: prefer the same section, preserve recent order, and exclude the open story.
+export function relatedArticles(items,current,limit=6){
+ const seen=new Set([current?.slug].filter(Boolean)),category=String(current?.category||'').toLocaleLowerCase('es-AR'),same=[],other=[];
+ for(const a of items||[]){
+  if(!a?.slug||!a.title||a.id===current?.id||seen.has(a.slug)||a.status&&a.status!=='published'||a.expiresAt&&![true,'true'].includes(a.permanent)&&Date.parse(a.expiresAt)<=Date.now())continue;
+  seen.add(a.slug);(category&&String(a.category||'').toLocaleLowerCase('es-AR')===category?same:other).push(a);
+ }
+ return same.concat(other).slice(0,limit);
+}
+export function relatedMarkup(items,current,link){
+ return relatedArticles(items,current).map(a=>`<a class="aside-link" href="${esc(link(a))}"><span class="asidetag">${esc(a.category||'Actualidad')}</span>${esc(a.title)}</a>`).join('');
+}
+export function articleVideo(value){
+ try{const v=new URL(value);let id='';if(v.hostname==='youtu.be')id=v.pathname.slice(1);else if(['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(v.hostname))id=v.searchParams.get('v')||(v.pathname.match(/\/embed\/([^/]+)/)||[])[1]||'';
+ if(/^[\w-]{11}$/.test(id))return `<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="Video relacionado" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;}catch{}
+ return '';
+}

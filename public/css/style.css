@@ -521,3 +521,9 @@ body.nc-editorial-v12:not(.staff-editor) .reader-ad-slot:not(:has(> .ad-card)),
 .article-layout .article-body a:focus-visible,.article-layout .aside-link:focus-visible,.article-layout button:focus-visible{outline:2px solid #0055A4;outline-offset:3px}
 @media(max-width:640px){.article-layout .comments textarea{font-size:16px}.article-layout .comments button{min-height:44px}.article-layout .reader-related .aside-link{padding-block:12px}}
 @media(prefers-reduced-motion:reduce){.nc-ticker-track{animation-play-state:paused!important;transform:none!important}}
+
+/* Reading: hide empty captions and comment status; keep long text within the column. */
+.article-layout #comment-status:empty,.article-layout #comments-list:empty,.article-layout .article-hero figcaption:empty{display:none!important}
+.article-layout .article-title,.article-layout .article-subtitle{overflow-wrap:break-word}
+.article-layout .article-body img{max-width:100%;height:auto}
+@media(max-width:580px){.article-layout .article-body a{overflow-wrap:anywhere}}

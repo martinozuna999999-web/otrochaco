@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import sharp from 'sharp';
 import {esc,short,safeUrl,dateAR} from '../public/js/markdown.mjs';
-import {frontSelection,frontMarkup,newsCard,frontParts,headerShell,markupKey,authorBox,bannerMarkup} from '../public/js/front.mjs';
+import {frontSelection,frontMarkup,newsCard,frontParts,headerShell,markupKey,authorBox,bannerMarkup,relatedMarkup,articleVideo} from '../public/js/front.mjs';
 import {mediaUrl} from '../public/js/media-url.mjs';
 import {richHtml,richPlain} from '../public/js/richtext.mjs';
 const root=path.resolve(import.meta.dirname,'..');
@@ -39,7 +38,7 @@ async function generateSocialPreviews(){
       const key=createHash('sha256').update(fs.readFileSync(local)).digest('hex').slice(0,20);
       const name=key+'-og-v1.jpg';
       const dest=path.join(folder,name);
-      if(!fs.existsSync(dest))await sharp(local,{limitInputPixels:50000000}).rotate().resize(1200,630,{fit:'cover',position:'centre'}).flatten({background:'#ffffff'}).jpeg({quality:80,mozjpeg:true}).toFile(dest);
+      if(!fs.existsSync(dest)){const {default:sharp}=await import('sharp');await sharp(local,{limitInputPixels:50000000}).rotate().resize(1200,630,{fit:'cover',position:'centre'}).flatten({background:'#ffffff'}).jpeg({quality:80,mozjpeg:true}).toFile(dest);}
       socialPreviews.set(a.slug,base+'/images/social/'+name);
     }catch(error){console.warn('Vista previa social:',a.slug,error.message);}
   }
@@ -47,13 +46,10 @@ async function generateSocialPreviews(){
 function articleHtml(a){
   const title=`${a.title} | OTRO CHACO`,description=short(richPlain(a.seoDescription||a.subtitle||a.body),190),canonical=base+articleUrl(a);
   const body=richHtml(a.body||'',src),source=a.sourceName&&a.sourceUrl&&a.showSource!==false&&a.showSource!=='false'?`<div class="source"><a href="${meta(safeUrl(a.sourceUrl))}" target="_blank" rel="noopener noreferrer nofollow">Fuente: ${meta(a.sourceName)}</a></div>`:'';
-  const hero=a.image?`<figure class="article-hero"><img loading="eager" fetchpriority="high" decoding="async" src="${meta(src(a.image))}" alt="${meta(a.imageAlt||a.title)}"><figcaption>${source}</figcaption></figure>`:(source||'');
-  let video='';
-  if(a.videoUrl){try{const v=new URL(a.videoUrl);let id='';if(v.hostname==='youtu.be')id=v.pathname.slice(1);else if(['www.youtube.com','youtube.com','m.youtube.com','www.youtube-nocookie.com'].includes(v.hostname))id=v.searchParams.get('v')||(v.pathname.match(/\/embed\/([^/]+)/)||[])[1]||'';
-    if(/^[\w-]{11}$/.test(id))video=`<div class="video-frame"><iframe src="https://www.youtube-nocookie.com/embed/${meta(id)}" title="Video relacionado" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
-  }catch{}}
+  const hero=a.image?`<figure class="article-hero"><img loading="eager" fetchpriority="high" decoding="async" src="${meta(src(a.image))}" alt="${meta(a.imageAlt||a.title)}">${source?`<figcaption>${source}</figcaption>`:''}</figure>`:(source||'');
+  const video=articleVideo(a.videoUrl);
   const lateral=(raw.banners||[]).find(b=>b.placement==='lateral'&&b.enabled!==false&&b.enabled!=='false'&&(!b.startAt||Date.parse(b.startAt)<=Date.now())&&(!b.endAt||Date.parse(b.endAt)>=Date.now()));
-  const related=valid.filter(x=>x.id!==a.id).slice(0,6).map(x=>`<a class="aside-link" href="${meta(articleUrl(x))}"><span class="asidetag">${meta(x.category)}</span>${meta(x.title)}</a>`).join('');
+  const related=relatedMarkup(valid,a,articleUrl);
   const shareImage=socialPreviews.get(a.slug)||socialImage(a.image);
   const shareDimensions=socialPreviews.has(a.slug)?'<meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">':'';
   const schema={"@context":"https://schema.org","@type":"NewsArticle",headline:a.title,description,mainEntityOfPage:canonical,datePublished:a.publishedAt,dateModified:a.updatedAt,author:{"@type":"Person",name:a.authorName||'Redacción OTRO CHACO'},publisher:org,image:shareImage};

@@ -42,7 +42,7 @@ export function startNavigation(afterPage){
  document.addEventListener('pointerout',e=>{if(hoverLink&&!hoverLink.contains(e.relatedTarget)){clearTimeout(hoverTimer);hoverLink=null;}},{passive:true});
  history.replaceState({...history.state,ncRadio:true,scroll:scrollY},'',location.href);history.scrollRestoration='manual';
  function active(u){document.querySelectorAll('.nav a').forEach(a=>{const x=new URL(a.href);a.classList.toggle('active',x.pathname===u.pathname&&x.search===u.search);});}
- function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||root.dataset.articleId||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-reader6':(type==='live'||type==='article'?'oc-reader6':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).catch(e=>console.warn('Vista NC:',e));}
+ function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||root.dataset.articleId||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-reader7':(type==='live'||type==='article'?'oc-reader7':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).catch(e=>console.warn('Vista NC:',e));}
  async function go(target,{pop=false,restore=0}={}){
   const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();clearTimeout(hoverTimer);hoverLink=null;
   if(warm&&warm.key!==target.pathname+target.search){warm.controller.abort();warm=null;}document.querySelector('main')?.setAttribute('aria-busy','true');
@@ -54,8 +54,8 @@ export function startNavigation(afterPage){
    const breaking=sourceBreaking?document.importNode(sourceBreaking,true):null;
    // Same off-DOM preparation as Info Gran Chaco; keep radio/header mounted.
    const prepareHome=type==='home'&&(target.searchParams.has('seccion')||target.searchParams.has('q'));
-   if(prepareHome){const home=await import('./site.js?v=oc-reader6');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
-   if(type==='live'){const live=await import('./live-article.js?v=oc-reader6');await live.init(root,target,breaking,articleId(doc));if(id!==seq){root.dispatchEvent(new Event('oc:dispose'));return;}}
+   if(prepareHome){const home=await import('./site.js?v=oc-reader7');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(type==='live'){const live=await import('./live-article.js?v=oc-reader7');await live.init(root,target,breaking,articleId(doc));if(id!==seq){root.dispatchEvent(new Event('oc:dispose'));return;}}
    if(!pop){history.replaceState({...history.state,scroll:scrollY},'',location.href);history.pushState({ncRadio:true,scroll:0},'',actual(target));}
    document.querySelector('#breaking')?.remove();if(breaking)document.querySelector('.site-header').after(breaking);
    const previous=document.querySelector('main');previous.dispatchEvent(new Event('oc:dispose'));previous.replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));

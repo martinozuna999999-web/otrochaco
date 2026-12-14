@@ -1,5 +1,5 @@
 import {getPublishedIndex} from '../published-index.mjs?v=1';
-import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=oc-profile1';
+import {frontParts,markupKey,columnistsMarkup} from '../front.mjs?v=oc-reader7';
 import {mediaUrl} from '../media-url.mjs';
 let staticSnapshot=null,staticRequest=null,liveSnapshot=null,liveRequest=null,liveAt=0,staticAt=0;
 function getStatic(){return getPublishedIndex().then(d=>d?(staticSnapshot=d):staticSnapshot);}
