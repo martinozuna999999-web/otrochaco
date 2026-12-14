@@ -1,3 +1,4 @@
+import {getPublicBanners} from '../public-banners.mjs?v=1';
 import {mediaUrl} from '../media-url.mjs';
 import {escaped} from '../api.js?v=nc8';
 const modules={home:'site',live:'live-article',article:'article',community:'community',classifieds:'classifieds',contact:'contact',account:'account'};
@@ -5,12 +6,12 @@ const known={'/':'home','/index.html':'home','/noticia.html':'live','/noticia':'
 function kind(u){return u.origin===location.origin&&(known[u.pathname]||(/^\/noticias\/[a-z0-9-]+\/?$/i.test(u.pathname)?'article':null));}
 function actual(u){return u.pathname+u.search+u.hash;}
 function articleId(doc){const s=[...doc.querySelectorAll('script:not([src])')].map(x=>x.textContent).find(x=>x.includes('window.NC_ARTICLE_ID='));try{return JSON.parse(s.match(/window\.NC_ARTICLE_ID\s*=\s*("(?:[^"\\]|\\.)*")/)[1]);}catch{return '';}}
-async function updateAds(root){const points=[['ad-top','cabecera'],['ad-inline','entre-noticias'],['ad-side','lateral'],['ad-article','lateral']];if(!points.some(([id])=>root.querySelector('#'+id)))return;try{const r=await fetch('/api/banners'),d=await r.json();if(!d.ok)return;for(const [id,pos] of points){const el=root.querySelector('#'+id),a=d.data.find(x=>x.placement===pos);if(el&&a&&/^https:\/\//i.test(a.image)){el.innerHTML=`<div class="ad-card"><span>PUBLICIDAD</span><a target="_blank" rel="noopener sponsored noreferrer" href="${escaped(/^https:\/\//i.test(a.url)?a.url:'/publicidad.html')}"><img loading="lazy" src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.title||'Publicidad')}"></a></div>`;}}}catch{}}
+async function updateAds(root){const points=[['ad-top','cabecera'],['ad-inline','entre-noticias'],['ad-side','lateral'],['ad-article','lateral']];if(!points.some(([id])=>root.querySelector('#'+id)))return;try{const data=await getPublicBanners();if(!data||!root.isConnected)return;for(const [id,pos] of points){const el=root.querySelector('#'+id),a=data.find(x=>x.placement===pos);if(el&&a&&/^https:\/\//i.test(a.image)){el.innerHTML=`<div class="ad-card"><span>PUBLICIDAD</span><a target="_blank" rel="noopener sponsored noreferrer" href="${escaped(/^https:\/\//i.test(a.url)?a.url:'/publicidad.html')}"><img loading="lazy" decoding="async" src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.title||'Publicidad')}"></a></div>`;}}}catch{}}
 export function startNavigation(afterPage){
  if(!kind(new URL(location.href))||!document.querySelector('.site-header')||!document.querySelector('main'))return;
  let seq=0,controller,current=new URL(location.href);
  // Keep at most one prefetched article, so opening it reuses the same in-flight HTML.
- let warm=null;
+ let warm=null,hoverTimer=0,hoverLink=null;
  function warmArticle(target){
   if(kind(target)!=='article'||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||''))return;
   const key=target.pathname+target.search;
@@ -18,31 +19,34 @@ export function startNavigation(afterPage){
   warm?.controller.abort();
   const controller=new AbortController();
   const entry={key,at:Date.now(),controller,promise:null};
-  entry.promise=fetch(key,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return await r.text();}).catch(()=>null);
+  const timeout=setTimeout(()=>controller.abort(),6000);
+  entry.promise=fetch(key,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return await r.text();}).catch(()=>null).finally(()=>clearTimeout(timeout));
   warm=entry;
  }
  function intent(e){const a=e.target.closest?.('a[href]');if(!a||(a.target&&a.target!=='_self'))return;try{warmArticle(new URL(a.href));}catch{}}
  document.addEventListener('pointerdown',intent,{passive:true,capture:true});
  document.addEventListener('focusin',intent);
- document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')intent(e);},{passive:true});
+ document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const link=e.target.closest?.('a[href]');if(!link||link===hoverLink)return;clearTimeout(hoverTimer);hoverLink=link;hoverTimer=setTimeout(()=>{if(link.isConnected)intent(e);},140);},{passive:true});
+ document.addEventListener('pointerout',e=>{if(hoverLink&&!hoverLink.contains(e.relatedTarget)){clearTimeout(hoverTimer);hoverLink=null;}},{passive:true});
  history.replaceState({...history.state,ncRadio:true,scroll:scrollY},'',location.href);history.scrollRestoration='manual';
  function active(u){document.querySelectorAll('.nav a').forEach(a=>{const x=new URL(a.href);a.classList.toggle('active',x.pathname===u.pathname&&x.search===u.search);});}
- function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-speed4':(type==='live'||type==='article'?'oc-speed4':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).then(()=>{if(root.isConnected&&type==='live')void updateAds(root);}).catch(e=>console.warn('Vista NC:',e));}
+ function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-resource5':(type==='live'||type==='article'?'oc-resource5':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).catch(e=>console.warn('Vista NC:',e));}
  async function go(target,{pop=false,restore=0}={}){
-  const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();document.querySelector('main')?.setAttribute('aria-busy','true');
+  const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();clearTimeout(hoverTimer);hoverLink=null;
+  if(warm&&warm.key!==target.pathname+target.search){warm.controller.abort();warm=null;}document.querySelector('main')?.setAttribute('aria-busy','true');
   try{const key=target.pathname+target.search;let html=null;
-   if(type==='article'&&warm?.key===key&&Date.now()-warm.at<15000){const entry=warm;warm=null;html=await entry.promise;if(id!==seq)return;}
+   if(type==='article'&&warm?.key===key&&Date.now()-warm.at<15000){const entry=warm;warm=null;const signal=controller.signal;const cancel=()=>entry.controller.abort();signal.addEventListener('abort',cancel,{once:true});try{html=await entry.promise;}finally{signal.removeEventListener('abort',cancel);}if(id!==seq)return;}
    if(html===null){const r=await fetch(key,{signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);html=await r.text();}
    const doc=new DOMParser().parseFromString(html,'text/html');const next=doc.querySelector('main');if(!next||!doc.querySelector('.site-header'))throw Error('Página no disponible');if(id!==seq)return;
    const root=document.importNode(next,true), sourceBreaking=doc.querySelector('#breaking');
    const breaking=sourceBreaking?document.importNode(sourceBreaking,true):null;
    // Same off-DOM preparation as Info Gran Chaco; keep radio/header mounted.
    const prepareHome=type==='home'&&(target.searchParams.has('seccion')||target.searchParams.has('q'));
-   if(prepareHome){const home=await import('./site.js?v=oc-speed4');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
-   if(type==='live'){const live=await import('./live-article.js?v=oc-speed4');await live.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(prepareHome){const home=await import('./site.js?v=oc-resource5');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(type==='live'){const live=await import('./live-article.js?v=oc-resource5');await live.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
    if(!pop){history.replaceState({...history.state,scroll:scrollY},'',location.href);history.pushState({ncRadio:true,scroll:0},'',actual(target));}
    document.querySelector('#breaking')?.remove();if(breaking)document.querySelector('.site-header').after(breaking);
-   document.querySelector('main').replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));
+   const previous=document.querySelector('main');previous.dispatchEvent(new Event('oc:dispose'));previous.replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));
    document.body.dataset.page=type==='home'?'home':'';document.body.dataset.front=type==='home'?(target.searchParams.has('seccion')||target.searchParams.has('q')?'listing':'cover'):'';document.title=root.dataset.articleTitle||doc.title;current=target;
    for(const selector of ['link[rel="canonical"]','meta[name="description"]','meta[property^="og:"]','meta[name^="twitter:"]','script[type="application/ld+json"]']){document.head.querySelectorAll(selector).forEach(n=>n.remove());doc.head.querySelectorAll(selector).forEach(n=>document.head.append(document.importNode(n,true)));}
    document.querySelectorAll('.nav-more,.nav-mobile-more').forEach(d=>d.removeAttribute('open'));window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}

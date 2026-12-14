@@ -1,3 +1,4 @@
+import {getPublishedIndex} from '../published-index.mjs?v=1';
 import {authorBox} from '../front.mjs?v=oc-profile1';
 import {mediaUrl} from '../media-url.mjs';
 import {api,escaped,user,notify as baseNotify,humanDate} from '../api.js?v=nc8';
@@ -8,7 +9,7 @@ const notify=(where,text,error=false)=>{const el=typeof where==='string'?$(where
 const slug=url.searchParams.get('slug')||'';
 const link=a=>a.compiled?'/noticias/'+encodeURIComponent(a.slug)+'/':'/noticia.html?slug='+encodeURIComponent(a.slug);
 async function load(){
- const r=await fetch('/api/news?slug='+encodeURIComponent(slug));
+ const r=await fetch('/api/news?slug='+encodeURIComponent(slug),{signal:AbortSignal.timeout(12000)});
  const d=await r.json();if(!r.ok||!d.ok||!d.data)throw Error(d.error||'No se pudo obtener la noticia.');return d.data;
 }
 function cachedArticle(){
@@ -33,8 +34,8 @@ async function loadComments(a){
 }
 async function loadRelated(a){
  let list;try{list=JSON.parse(sessionStorage.getItem('nc_related_shortcache')||'null');}catch{}
- if(!Array.isArray(list)||!list.length){try{const r=await fetch('/data/list.json');const d=await r.json();if(r.ok&&Array.isArray(d.articles))list=d.articles.map(x=>({...x,compiled:true}));}catch{}}
- if(!Array.isArray(list)||!list.length){try{const r=await fetch('/api/news');const d=await r.json();list=d.ok?d.data.articles:[];}catch{list=[];}}
+ if(!Array.isArray(list)||!list.length){try{const d=await getPublishedIndex();if(Array.isArray(d?.articles))list=d.articles.map(x=>({...x,compiled:true}));}catch{}}
+ if(!Array.isArray(list)||!list.length){try{const r=await fetch('/api/news',{signal:AbortSignal.timeout(12000)});const d=await r.json();list=d.ok?d.data.articles:[];}catch{list=[];}}
  $('#more-news').innerHTML=list.filter(x=>x.id!==a.id).slice(0,6).map(x=>`<a class="aside-link" href="${link(x)}"><span class="asidetag">${escaped(x.category)}</span>${escaped(x.title)}</a>`).join('');
 }
 async function main(){

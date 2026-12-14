@@ -64,7 +64,7 @@ function render(data){
  else if(!root.querySelector('.lead-card')||section||term)render({articles:[],settings:{},banners:[]});
  // Never replace a populated static page with an unavailable response. Subsequent
  // updates patch only changed slots; an identical index preserves the image DOM.
- const refresh=()=>{void (pending||getLive()).then(fresh=>{if(fresh&&fresh!==initial&&root.isConnected)render(fresh);});};
+ const refresh=()=>{if(!root.isConnected)return;void (pending||getLive()).then(fresh=>{if(fresh&&fresh!==initial&&root.isConnected)render(fresh);});};
  if(directory)void pending.then(fresh=>{if(fresh&&fresh!==initial)render(fresh);});
- else if(typeof requestIdleCallback==='function')requestIdleCallback(refresh,{timeout:1500});else setTimeout(refresh,250);
+ else if(typeof requestIdleCallback==='function'){const task=requestIdleCallback(refresh,{timeout:1500});root.addEventListener('oc:dispose',()=>cancelIdleCallback(task),{once:true});}else{const task=setTimeout(refresh,250);root.addEventListener('oc:dispose',()=>clearTimeout(task),{once:true});}
 }
