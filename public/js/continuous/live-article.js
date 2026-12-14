@@ -1,5 +1,4 @@
-import {getPublishedIndex} from '../published-index.mjs?v=1';
-import {authorBox,relatedMarkup,articleVideo} from '../front.mjs?v=oc-editorial8';
+import {authorBox} from '../front.mjs?v=oc-profile1';
 import {mediaUrl} from '../media-url.mjs';
 import {api,escaped,user,notify as baseNotify,humanDate} from '../api.js?v=nc8';
 import {articleBodyHtml} from '../richtext.mjs?v=oc-paragraph9';
@@ -9,7 +8,7 @@ const notify=(where,text,error=false)=>{const el=typeof where==='string'?$(where
 const slug=url.searchParams.get('slug')||'';
 const link=a=>a.compiled?'/noticias/'+encodeURIComponent(a.slug)+'/':'/noticia.html?slug='+encodeURIComponent(a.slug);
 async function load(){
- const r=await fetch('/api/news?slug='+encodeURIComponent(slug),{signal:AbortSignal.timeout(12000)});
+ const r=await fetch('/api/news?slug='+encodeURIComponent(slug));
  const d=await r.json();if(!r.ok||!d.ok||!d.data)throw Error(d.error||'No se pudo obtener la noticia.');return d.data;
 }
 function cachedArticle(){
@@ -18,24 +17,25 @@ function cachedArticle(){
  }catch{}return null;
 }
 function showArticle(a){
- root.dataset.articleTitle=a.title+' | OTRO CHACO';root.dataset.articleId=a.id;
+ root.dataset.articleTitle=a.title+' | OTRO CHACO';
  if(root.isConnected)document.title=root.dataset.articleTitle;
  $('.comments').hidden=false;
  const sidebar=$('.right-sidebar');if(sidebar)sidebar.hidden=false;
  const source=a.sourceName&&a.sourceUrl&&a.showSource!==false&&a.showSource!=='false'?`<a href="${escaped(a.sourceUrl)}" target="_blank" rel="noopener noreferrer nofollow">Fuente: ${escaped(a.sourceName)}</a>`:'';
- $('#live-article').innerHTML=`<div class="eyebrow">${escaped(a.category||'Actualidad')}</div><h1 class="article-title">${escaped(a.title)}</h1>${a.subtitle?`<p class="article-subtitle">${escaped(a.subtitle)}</p>`:''}<div class="byline">${a.columnistId?`<a href="/?seccion=Columnistas&autor=${encodeURIComponent(a.columnistId)}">${escaped(a.authorName)}</a>`:escaped(a.authorName||'Redacción OTRO CHACO')} · ${escaped(humanDate(a.publishedAt))}</div>${a.image?`<figure class="article-hero"><img loading="eager" fetchpriority="high" decoding="async" src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.imageAlt||a.title)}">${source?`<figcaption class="source">${source}</figcaption>`:''}</figure>`:source?`<div class="source">${source}</div>`:''}<div class="article-body">${articleBodyHtml(a,mediaUrl)}</div>${articleVideo(a.videoUrl)}`;
+ $('#live-article').innerHTML=`<div class="eyebrow">${escaped(a.category||'Actualidad')}</div><h1 class="article-title">${escaped(a.title)}</h1>${a.subtitle?`<p class="article-subtitle">${escaped(a.subtitle)}</p>`:''}<div class="byline">${a.columnistId?`<a href="/?seccion=Columnistas&autor=${encodeURIComponent(a.columnistId)}">${escaped(a.authorName)}</a>`:escaped(a.authorName||'Redacción OTRO CHACO')} · ${escaped(humanDate(a.publishedAt))}</div>${a.image?`<figure class="article-hero"><img src="${escaped(mediaUrl(a.image))}" alt="${escaped(a.imageAlt||a.title)}">${source?`<figcaption class="source">${source}</figcaption>`:''}</figure>`:source?`<div class="source">${source}</div>`:''}<div class="article-body">${articleBodyHtml(a,mediaUrl)}</div>`;
  if(a.columnistId)void fetch('/api/news?revisar=1',{cache:'no-store'}).then(r=>r.json()).then(d=>{const el=$('#live-article');if(el&&root.isConnected&&el.querySelector('.article-body')&&!el.querySelector('[data-author-box]')){const p=d.data?.columnists?.find(p=>p.id===a.columnistId);if(p){const box=document.createElement('div');box.dataset.authorBox='1';box.innerHTML=authorBox(p,mediaUrl);el.append(box);}}}).catch(()=>{});
  const staff=user();if(staff&&['admin1','admin2','journalist'].includes(staff.role)){const aLink=document.createElement('a');aLink.className='editor-article-link';aLink.href='/admin/#articles?edit='+encodeURIComponent(a.id);aLink.textContent='Editar esta noticia';$('#live-article').prepend(aLink);}
 }
 async function loadComments(a){
  try{const comments=await api('publicComments',{articleId:a.id});$('#comments-list').innerHTML=comments.length?comments.map(x=>`<div class="comment"><b>${escaped(x.userName)}</b><small> · ${escaped(humanDate(x.createdAt))}</small><p>${escaped(x.body)}</p></div>`).join(''):'<p class="muted">Todavía no hay comentarios.</p>';}
- catch(e){console.warn('Comentarios:',e);}
- $('#comment-form').onsubmit=async e=>{e.preventDefault();const button=$('#comment-form button');button.disabled=true;try{await api('commentCreate',{articleId:a.id,body:$('#comment-form textarea').value});notify('#comment-status','Comentario enviado a moderación.');$('#comment-form').reset();}catch(err){console.warn('Comentario:',err);notify('#comment-status','No se pudo enviar el comentario. Intentá nuevamente.',true);}finally{button.disabled=false;}};
+ catch{$('#comments-list').innerHTML='<p class="muted">Los comentarios están temporalmente no disponibles.</p>';}
+ $('#comment-form').onsubmit=async e=>{e.preventDefault();const button=$('#comment-form button');button.disabled=true;try{await api('commentCreate',{articleId:a.id,body:$('#comment-form textarea').value});notify('#comment-status','Comentario enviado a moderación.');$('#comment-form').reset();}catch(err){notify('#comment-status',err.message,true);}finally{button.disabled=false;}};
 }
 async function loadRelated(a){
- const d=await getPublishedIndex();let list=(d?.articles||[]).map(x=>({...x,compiled:true}));
- if(!list.length){try{const r=await fetch('/api/news',{signal:AbortSignal.timeout(12000)});const data=await r.json();if(r.ok&&data.ok&&Array.isArray(data.data?.articles))list=data.data.articles;}catch{}}
- $('#more-news').innerHTML=relatedMarkup(list,a,link);
+ let list;try{list=JSON.parse(sessionStorage.getItem('nc_related_shortcache')||'null');}catch{}
+ if(!Array.isArray(list)||!list.length){try{const r=await fetch('/data/list.json');const d=await r.json();if(r.ok&&Array.isArray(d.articles))list=d.articles.map(x=>({...x,compiled:true}));}catch{}}
+ if(!Array.isArray(list)||!list.length){try{const r=await fetch('/api/news');const d=await r.json();list=d.ok?d.data.articles:[];}catch{list=[];}}
+ $('#more-news').innerHTML=list.filter(x=>x.id!==a.id).slice(0,6).map(x=>`<a class="aside-link" href="${link(x)}"><span class="asidetag">${escaped(x.category)}</span>${escaped(x.title)}</a>`).join('');
 }
 async function main(){
  if(!/^[a-z0-9-]{3,120}$/.test(slug))throw Error('Dirección de noticia inválida.');
@@ -43,5 +43,5 @@ async function main(){
  if(early){showArticle(early);void loadComments(early);void loadRelated(early);return;}
  const fresh=await load();showArticle(fresh);void loadComments(fresh);void loadRelated(fresh);
 }
-await main().catch(e=>{console.warn('Noticia:',e);root.dataset.articleTitle='Noticia no disponible | OTRO CHACO';if(root.isConnected)document.title=root.dataset.articleTitle;$('#live-article').innerHTML='<h1 class="article-title">Noticia no disponible</h1><p>Intentá nuevamente en unos instantes.</p><button type="button" class="btn" data-retry-article>Reintentar</button>';$('#live-article [data-retry-article]').onclick=()=>location.reload();$('.comments').hidden=true;});
+await main().catch(e=>{console.warn('Noticia:',e);root.dataset.articleTitle='Noticia no disponible | OTRO CHACO';$('#live-article').innerHTML='<h1 class="article-title">Noticia no disponible</h1><p>Intentá nuevamente en unos instantes.</p>';$('.comments').hidden=true;});
 }

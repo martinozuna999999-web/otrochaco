@@ -246,6 +246,6 @@ export function mountHeaderTV(){
  }
  const panelObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>{if(reading&&mobileDevice()&&!expanded())schedule()}):null;
  panelObserver?.observe(panel);
- syncMounted=sync;window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',()=>{if(mobileDevice()&&document.fullscreenElement===panel)closeExpanded();schedule()},{passive:true});window.visualViewport?.addEventListener('resize',schedule,{passive:true});window.addEventListener('scroll',()=>{if(reading&&!mobileDevice()&&!expanded()&&!document.hidden)schedule()},{passive:true});
+ syncMounted=sync;window.addEventListener('resize',schedule,{passive:true});window.addEventListener('orientationchange',()=>{if(mobileDevice()&&document.fullscreenElement===panel)closeExpanded();schedule()},{passive:true});window.visualViewport?.addEventListener('resize',schedule,{passive:true});window.addEventListener('scroll',schedule,{passive:true});
  sync();play(true);
 }

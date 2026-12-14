@@ -1,11 +1,10 @@
-import {getPublishedIndex} from './published-index.mjs?v=1';
-import {navMarkup} from './front.mjs?v=oc-editorial8';
-import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=16';
+import {navMarkup} from './front.mjs?v=oc-nav1';
+import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=15';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
-import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-speed4';
-import {startNavigation} from './continuous/navigation.js?v=oc-paragraph9';
+import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-clean3';
+import {startNavigation} from './continuous/navigation.js?v=oc-restored10';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[
@@ -38,7 +37,8 @@ if(publicPage){
  mountRadio({autoplay:false});mountHeaderTV();mountEditorialBar();renderHeaderSocial();
 }
 async function loadPublicSettings(){try{
- const d=await getPublishedIndex();if(!d)return;const s=d.settings||{},cats=d.categories||[];
+ const resp=await fetch('/data/list.json',{cache:'default'});if(!resp.ok)throw Error();
+ const d=await resp.json(),s=d.settings||{},cats=d.categories||[];
  updateSocialPanel(s);renderHeaderSocial(s);
  document.dispatchEvent(new CustomEvent('nc:headlines',{detail:(d.articles||[]).filter(a=>a.slug&&a.status==='published').slice(0,8).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'}))}));
  const nav=document.querySelector('.nav>.wrap');
@@ -67,7 +67,7 @@ if(editorialUser&&['admin1','admin2','journalist'].includes(editorialUser.role))
  fab.innerHTML=`<a href="/admin/#articles${current?'?category='+encodeURIComponent(current):''}">+ Redactar noticia</a><a href="/admin/#dashboard">Administrar periódico</a>`;
  document.body.append(fab);
  const admin=editorialUser.role!=='journalist';
- if(window.NC_ARTICLE_ID&&!document.querySelector('.article-layout .editor-article-link')){const edit=document.createElement('a');edit.href='/admin/#articles?edit='+encodeURIComponent(window.NC_ARTICLE_ID);edit.textContent='✎ Editar esta noticia';edit.className='editor-article-link';document.querySelector('.article-layout article')?.prepend(edit);}
+ if(window.NC_ARTICLE_ID){const edit=document.createElement('a');edit.href='/admin/#articles?edit='+encodeURIComponent(window.NC_ARTICLE_ID);edit.textContent='✎ Editar esta noticia';edit.className='editor-article-link';document.querySelector('.article-layout article')?.prepend(edit);}
  if(admin){
   const open=document.createElement('button');open.type='button';open.textContent='✎ Editar portada';fab.prepend(open);
   open.onclick=async()=>{

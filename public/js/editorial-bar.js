@@ -1,5 +1,4 @@
-import {getPublishedIndex} from './published-index.mjs?v=1';
-import {editorialBarMarkup} from './front.mjs?v=oc-editorial8';
+import {editorialBarMarkup} from './front.mjs?v=oc-clean3';
 const timezone='America/Argentina/Cordoba';
 const dateFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,weekday:'long',day:'numeric',month:'long',year:'numeric'});
 const timeFormat=new Intl.DateTimeFormat('es-AR',{timeZone:timezone,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -42,8 +41,8 @@ document.fonts?.ready.then(size);
 // The persistent header receives the existing static/live news events without restarting on identical lists.
 document.addEventListener('nc:headlines',e=>{const news=normalize(e.detail);if(news.length||signature==='')render(news);});
 // Periodic refresh uses the small published index, never Apps Script. Failed requests retain the last headlines.
-let headlinesBusy=false;async function refreshHeadlines(){if(headlinesBusy||document.hidden)return;headlinesBusy=true;try{const d=await getPublishedIndex();if(!d)return;if(!Array.isArray(d.articles))return;const news=normalize(d.articles.filter(a=>a.status==='published'&&a.slug&&(!a.expiresAt||[true,'true'].includes(a.permanent)||Date.parse(a.expiresAt)>Date.now())).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'})));const key=JSON.stringify(news);if(news.length&&key!==staticSignature){staticSignature=key;render(news);}}catch{}finally{headlinesBusy=false;}}
-if(!initial.length)void refreshHeadlines();setInterval(refreshHeadlines,120000);
+let headlinesBusy=false;async function refreshHeadlines(){if(headlinesBusy||document.hidden)return;headlinesBusy=true;try{const r=await fetch('/data/list.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(!r.ok)return;const d=await r.json();if(!Array.isArray(d.articles))return;const news=normalize(d.articles.filter(a=>a.status==='published'&&a.slug&&(!a.expiresAt||[true,'true'].includes(a.permanent)||Date.parse(a.expiresAt)>Date.now())).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'})));const key=JSON.stringify(news);if(news.length&&key!==staticSignature){staticSignature=key;render(news);}}catch{}finally{headlinesBusy=false;}}
+void refreshHeadlines();setInterval(refreshHeadlines,120000);
 let refreshing=false;async function refresh(){if(refreshing)return;refreshing=true;try{const r=await fetch('/api/weather',{signal:AbortSignal.timeout(8000)});const data=await r.json();if(!r.ok||!data.ok||!Number.isFinite(data.temperature))throw Error();weather.textContent=`${Math.round(data.temperature)} °C · ${data.condition}${Number.isFinite(data.humidity)?' · Humedad '+Math.round(data.humidity)+' %':''}`;weather.closest('.nc-weather').hidden=false;weather.title='Estimación meteorológica para '+new Date(data.validAt).toLocaleString('es-AR',{timeZone:timezone});}catch{/* Retain the last valid weather reading; no technical notice to readers. */}finally{refreshing=false;}}
 // No bloquea la portada ni depende de Apps Script. Se consulta después de inicializar el documento.
 if(document.readyState==='complete')setTimeout(refresh,500);else window.addEventListener('load',()=>setTimeout(refresh,500),{once:true});setInterval(()=>{if(!document.hidden)void refresh();},15*60*1000);
