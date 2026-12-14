@@ -45,7 +45,7 @@ function render(data){
      const target=new URL(el.href,location.origin),selected=articles.find(x=>x.slug===target.searchParams.get('slug'));
      if(!selected||!selected.body||selected.status!=='published'||(selected.expiresAt&&!([true,'true'].includes(selected.permanent))&&Date.parse(selected.expiresAt)<=Date.now()))return;
      sessionStorage.setItem('nc_article_shortcache',JSON.stringify({at:Date.now(),item:selected}));
-     sessionStorage.setItem('nc_related_shortcache',JSON.stringify(articles.slice(0,25).map(({id,slug,title,category})=>({id,slug,title,category}))));
+     sessionStorage.setItem('nc_related_shortcache',JSON.stringify(articles.slice(0,25).map(({id,slug,title,category})=>({id,slug,title,category,compiled:compiled.has(slug)}))));
    }catch{}
  },true);
  // Solo el directorio de columnistas evita la caché del navegador y del puente

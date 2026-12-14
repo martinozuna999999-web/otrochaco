@@ -33,7 +33,7 @@ async function loadComments(a){
 }
 async function loadRelated(a){
  let list;try{list=JSON.parse(sessionStorage.getItem('nc_related_shortcache')||'null');}catch{}
- if(!Array.isArray(list)||!list.length){try{const r=await fetch('/data/list.json');const d=await r.json();if(r.ok&&Array.isArray(d.articles))list=d.articles.map(x=>({...x,compiled:true}));}catch{}}
+ if(!Array.isArray(list)||!list.length||list.some(x=>typeof x.compiled!=='boolean')){try{const r=await fetch('/data/list.json');const d=await r.json();if(r.ok&&Array.isArray(d.articles)){const published=new Set(d.articles.map(x=>x.slug));list=Array.isArray(list)&&list.length?list.map(x=>({...x,compiled:published.has(x.slug)})):d.articles.map(x=>({...x,compiled:true}));}}catch{}}
  if(!Array.isArray(list)||!list.length){try{const r=await fetch('/api/news');const d=await r.json();list=d.ok?d.data.articles:[];}catch{list=[];}}
  $('#more-news').innerHTML=list.filter(x=>x.id!==a.id).slice(0,6).map(x=>`<a class="aside-link" href="${link(x)}"><span class="asidetag">${escaped(x.category)}</span>${escaped(x.title)}</a>`).join('');
 }
