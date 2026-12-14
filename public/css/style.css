@@ -509,3 +509,15 @@ body.cn-reading.cn-mobile-reading.oc-mobile-tv-open .cn-header-tv.cn-touch-tv:no
 /* Reading surface: no redundant return links or unfinished editorial widgets. */
 .article-layout article > .back{display:none!important}
 .article-layout .comments[hidden],.article-layout .right-sidebar[hidden],.nc-weather[hidden],.nc-ticker[hidden]{display:none!important}
+
+/* Public reading surface: preserve editorial and commercial access without empty placeholders. */
+body.nc-editorial-v12:not(.staff-editor) .site-header .header-links a[href="/admin/"],
+body.nc-editorial-v12:not(.staff-editor) footer a[href="/admin/"]{display:none!important}
+body.nc-editorial-v12:not(.staff-editor) .reader-ad-slot:not(:has(> .ad-card)),
+.reader-related:not(:has(#more-news > a)){display:none!important}
+.reader-ad-slot:has(> .ad-card){margin-bottom:16px}
+.article-layout:focus,.wrap.main:focus{outline:none}
+.article-layout .article-body{overflow-wrap:break-word}
+.article-layout .article-body a:focus-visible,.article-layout .aside-link:focus-visible,.article-layout button:focus-visible{outline:2px solid #0055A4;outline-offset:3px}
+@media(max-width:640px){.article-layout .comments textarea{font-size:16px}.article-layout .comments button{min-height:44px}.article-layout .reader-related .aside-link{padding-block:12px}}
+@media(prefers-reduced-motion:reduce){.nc-ticker-track{animation-play-state:paused!important;transform:none!important}}

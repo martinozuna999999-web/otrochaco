@@ -5,7 +5,7 @@ import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
 import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-speed4';
-import {startNavigation} from './continuous/navigation.js?v=oc-resource5';
+import {startNavigation} from './continuous/navigation.js?v=oc-reader6';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[
@@ -67,7 +67,7 @@ if(editorialUser&&['admin1','admin2','journalist'].includes(editorialUser.role))
  fab.innerHTML=`<a href="/admin/#articles${current?'?category='+encodeURIComponent(current):''}">+ Redactar noticia</a><a href="/admin/#dashboard">Administrar periódico</a>`;
  document.body.append(fab);
  const admin=editorialUser.role!=='journalist';
- if(window.NC_ARTICLE_ID){const edit=document.createElement('a');edit.href='/admin/#articles?edit='+encodeURIComponent(window.NC_ARTICLE_ID);edit.textContent='✎ Editar esta noticia';edit.className='editor-article-link';document.querySelector('.article-layout article')?.prepend(edit);}
+ if(window.NC_ARTICLE_ID&&!document.querySelector('.article-layout .editor-article-link')){const edit=document.createElement('a');edit.href='/admin/#articles?edit='+encodeURIComponent(window.NC_ARTICLE_ID);edit.textContent='✎ Editar esta noticia';edit.className='editor-article-link';document.querySelector('.article-layout article')?.prepend(edit);}
  if(admin){
   const open=document.createElement('button');open.type='button';open.textContent='✎ Editar portada';fab.prepend(open);
   open.onclick=async()=>{

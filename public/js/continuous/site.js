@@ -64,7 +64,14 @@ function render(data){
  else if(!root.querySelector('.lead-card')||section||term)render({articles:[],settings:{},banners:[]});
  // Never replace a populated static page with an unavailable response. Subsequent
  // updates patch only changed slots; an identical index preserves the image DOM.
- const refresh=()=>{if(!root.isConnected)return;void (pending||getLive()).then(fresh=>{if(fresh&&fresh!==initial&&root.isConnected)render(fresh);});};
+ const refresh=()=>{if(!root.isConnected)return;void (pending||getLive()).then(fresh=>{if(!fresh||fresh===initial||!root.isConnected)return;
+  const safeToUpdate=()=>window.scrollY<100&&!root.querySelector(':focus-within input:focus, :focus-within textarea:focus')&&!root.querySelector('a:hover');
+  if(safeToUpdate()){render(fresh);return;}
+  // Never replace cards under a reader who is scrolling or pointing at a headline.
+  const apply=()=>{if(root.isConnected&&safeToUpdate()){cleanup();render(fresh);}};
+  const cleanup=()=>{window.removeEventListener('scroll',apply);root.removeEventListener('pointerout',apply);root.removeEventListener('focusout',apply);};
+  window.addEventListener('scroll',apply,{passive:true});root.addEventListener('pointerout',apply);root.addEventListener('focusout',apply);root.addEventListener('oc:dispose',cleanup,{once:true});
+ });};
  if(directory)void pending.then(fresh=>{if(fresh&&fresh!==initial)render(fresh);});
  else if(typeof requestIdleCallback==='function'){const task=requestIdleCallback(refresh,{timeout:1500});root.addEventListener('oc:dispose',()=>cancelIdleCallback(task),{once:true});}else{const task=setTimeout(refresh,250);root.addEventListener('oc:dispose',()=>clearTimeout(task),{once:true});}
 }

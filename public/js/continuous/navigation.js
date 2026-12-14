@@ -12,10 +12,10 @@ async function updateAds(root){
  try{
   const data=await getPublicBanners();if(!data||!root.isConnected)return;
   for(const [id,pos] of points){
-   const el=root.querySelector('#'+id),a=data.find(x=>x.placement===pos);if(!el||!a)continue;
+   const el=root.querySelector('#'+id),a=data.find(x=>x.placement===pos);if(!el)continue;if(!a){if(id==='ad-article')el.querySelector('.ad-card')?.remove();continue;}
    const image=mediaUrl(a.image),url=/^https:\/\//i.test(a.url)?a.url:'/publicidad.html',title=escaped(a.title||'Publicidad');
    const content=image?`<a target="_blank" rel="noopener sponsored noreferrer" href="${escaped(url)}"><img loading="lazy" decoding="async" src="${escaped(image)}" alt="${title}"></a>`:`<strong>${title}</strong>`;
-   el.innerHTML=`<div class="ad-card"><span>PUBLICIDAD</span>${content}</div>`;
+   const markup=`<div class="ad-card"><span>PUBLICIDAD</span>${content}</div>`;const old=el.querySelector(':scope > .ad-card');if(old?.outerHTML===markup)continue;const template=document.createElement('template');template.innerHTML=markup;if(old)old.replaceWith(template.content);else el.prepend(template.content);
   }
  }catch{}
 }
@@ -42,7 +42,7 @@ export function startNavigation(afterPage){
  document.addEventListener('pointerout',e=>{if(hoverLink&&!hoverLink.contains(e.relatedTarget)){clearTimeout(hoverTimer);hoverLink=null;}},{passive:true});
  history.replaceState({...history.state,ncRadio:true,scroll:scrollY},'',location.href);history.scrollRestoration='manual';
  function active(u){document.querySelectorAll('.nav a').forEach(a=>{const x=new URL(a.href);a.classList.toggle('active',x.pathname===u.pathname&&x.search===u.search);});}
- function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-resource5':(type==='live'||type==='article'?'oc-resource5':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).catch(e=>console.warn('Vista NC:',e));}
+ function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||root.dataset.articleId||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-reader6':(type==='live'||type==='article'?'oc-reader6':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).catch(e=>console.warn('Vista NC:',e));}
  async function go(target,{pop=false,restore=0}={}){
   const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();clearTimeout(hoverTimer);hoverLink=null;
   if(warm&&warm.key!==target.pathname+target.search){warm.controller.abort();warm=null;}document.querySelector('main')?.setAttribute('aria-busy','true');
@@ -54,14 +54,14 @@ export function startNavigation(afterPage){
    const breaking=sourceBreaking?document.importNode(sourceBreaking,true):null;
    // Same off-DOM preparation as Info Gran Chaco; keep radio/header mounted.
    const prepareHome=type==='home'&&(target.searchParams.has('seccion')||target.searchParams.has('q'));
-   if(prepareHome){const home=await import('./site.js?v=oc-resource5');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
-   if(type==='live'){const live=await import('./live-article.js?v=oc-resource5');await live.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(prepareHome){const home=await import('./site.js?v=oc-reader6');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(type==='live'){const live=await import('./live-article.js?v=oc-reader6');await live.init(root,target,breaking,articleId(doc));if(id!==seq){root.dispatchEvent(new Event('oc:dispose'));return;}}
    if(!pop){history.replaceState({...history.state,scroll:scrollY},'',location.href);history.pushState({ncRadio:true,scroll:0},'',actual(target));}
    document.querySelector('#breaking')?.remove();if(breaking)document.querySelector('.site-header').after(breaking);
    const previous=document.querySelector('main');previous.dispatchEvent(new Event('oc:dispose'));previous.replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));
    document.body.dataset.page=type==='home'?'home':'';document.body.dataset.front=type==='home'?(target.searchParams.has('seccion')||target.searchParams.has('q')?'listing':'cover'):'';document.title=root.dataset.articleTitle||doc.title;current=target;
    for(const selector of ['link[rel="canonical"]','meta[name="description"]','meta[property^="og:"]','meta[name^="twitter:"]','script[type="application/ld+json"]']){document.head.querySelectorAll(selector).forEach(n=>n.remove());doc.head.querySelectorAll(selector).forEach(n=>document.head.append(document.importNode(n,true)));}
-   document.querySelectorAll('.nav-more,.nav-mobile-more').forEach(d=>d.removeAttribute('open'));window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}
+   document.querySelectorAll('.nav-more,.nav-mobile-more').forEach(d=>d.removeAttribute('open'));if(!pop){root.setAttribute('tabindex','-1');root.focus({preventScroll:true});}window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}
    delete document.body.dataset.ncQueryPending;root.ncPublishHeadlines?.();init(root,target,type,articleId(doc),prepareHome||type==='live');
   }catch(e){if(id!==seq||e.name==='AbortError')return;console.warn('Navegación NC:',e);location.href=actual(target);}finally{if(id===seq)document.querySelector('main')?.removeAttribute('aria-busy');}
  }

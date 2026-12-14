@@ -12,7 +12,7 @@ const section=$('.comments');if(section&&typeof IntersectionObserver==='function
 $('#comment-form').addEventListener('submit',async e=>{
   e.preventDefault();const button=$('#comment-form button');button.disabled=true;
   try{await api('commentCreate',{articleId:articleIdFromHtml,body:$('#comment-form textarea').value});notify('#comment-status','Comentario enviado a moderación.');$('#comment-form').reset();}
-  catch(err){notify('#comment-status',err.message,true);}finally{button.disabled=false;}
+  catch(err){console.warn('Comentario:',err);notify('#comment-status','No se pudo enviar el comentario. Intentá nuevamente.',true);}finally{button.disabled=false;}
 });
 try{if($('#more-news')?.childElementCount)return;const data=await getPublishedIndex();if(!data||!root.isConnected)return;if(!$('#more-news').childElementCount)$('#more-news').innerHTML=(data.articles||[]).filter(x=>x.id!==articleIdFromHtml).slice(0,6).map(x=>`<a class="aside-link" href="/noticias/${encodeURIComponent(x.slug)}/"><span class="asidetag">${escaped(x.category)}</span>${escaped(x.title)}</a>`).join('');}catch{}
 }
