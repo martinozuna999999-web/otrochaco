@@ -5,7 +5,7 @@ import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
 import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-speed4';
-import {startNavigation} from './continuous/navigation.js?v=oc-editorial8';
+import {startNavigation} from './continuous/navigation.js?v=oc-paragraph9';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[

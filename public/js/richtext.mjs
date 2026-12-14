@@ -51,3 +51,30 @@ export function richPlain(value){
   if(!String(value||'').startsWith(RICH_PREFIX))return String(value||'').replace(/[#*_[\]>]/g,'').replace(/\s+/g,' ').trim();
   try{const d=JSON.parse(value.slice(RICH_PREFIX.length));return (d.blocks||[]).map(b=>(b.runs||[]).map(r=>String(r.text||'')).join('')).join(' ').replace(/\s+/g,' ').trim();}catch{return '';}
 }
+
+// Public reading only: preserve saved paragraphs; repair an obviously flattened RSS
+// body without changing any words or guessing breaks in manually edited content.
+export function restoreArticleParagraphs(article){
+ const body=String(article?.body||'');
+ if(article?.origin!=='rss'||body.startsWith(RICH_PREFIX)||body.length<600)return body;
+ const blocks=body.split(/\n\s*\n/);
+ const content=blocks.filter(b=>b.trim()&&!/^\*\*Fuente original:\*\*/i.test(b.trim()));
+ if(content.length!==1)return body;
+ const block=content[0];
+ if(block.length<600||/\n|[*_#\[\]]/.test(block.trim()))return body;
+ if(typeof Intl.Segmenter!=='function')return body;
+ const sentences=[...new Intl.Segmenter('es',{granularity:'sentence'}).segment(block)];
+ if(sentences.length<3)return body;
+ let start=0,last=0;const boundaries=[];
+ for(let i=1;i<sentences.length;i++){
+  const at=sentences[i].index;
+  if(at-start>=300&&block.length-at>=120){boundaries.push(at);start=at;}
+ }
+ if(!boundaries.length)return body;
+ const pieces=[];for(const at of boundaries){pieces.push(block.slice(last,at).trimEnd());last=at;}
+ pieces.push(block.slice(last));
+ return blocks.map(b=>b===block?pieces.join('\n\n'):b).join('\n\n');
+}
+export function articleBodyHtml(article,mapImage=x=>x){
+ return richHtml(restoreArticleParagraphs(article),mapImage);
+}

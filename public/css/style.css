@@ -576,5 +576,11 @@ body.nc-editorial-v12 .article-layout .source a{color:#07366B}
  body.nc-editorial-v12 .article-layout{padding-top:22px}
  body.nc-editorial-v12 .article-layout .article-title{font-size:clamp(30px,8.1vw,38px)}
  body.nc-editorial-v12 .article-layout .article-body{font-size:17px;line-height:1.8}
- body.nc-editorial-v12 .article-layout .article-body p:not([style]){text-align:start;hyphens:none}
+
 }
+
+/* Restore paragraph layout on all reading surfaces. Keep intentional centered/right-aligned editorial blocks. */
+body.nc-editorial-v12 .article-layout .article-body p{display:block;margin:0 0 1.15em;white-space:normal;text-align:justify;hyphens:auto}
+body.nc-editorial-v12 .article-layout .article-body p[style*="text-align:left"]{text-align:justify!important}
+body.nc-editorial-v12 .article-layout .article-body p[style*="text-align:justify"]{text-align:justify!important}
+body.nc-editorial-v12 .article-layout .article-body p:last-child{margin-bottom:0}
