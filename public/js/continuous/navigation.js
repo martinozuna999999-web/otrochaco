@@ -9,21 +9,40 @@ async function updateAds(root){const points=[['ad-top','cabecera'],['ad-inline',
 export function startNavigation(afterPage){
  if(!kind(new URL(location.href))||!document.querySelector('.site-header')||!document.querySelector('main'))return;
  let seq=0,controller,current=new URL(location.href);
+ // Keep at most one prefetched article, so opening it reuses the same in-flight HTML.
+ let warm=null;
+ function warmArticle(target){
+  if(kind(target)!=='article'||navigator.connection?.saveData||/^(slow-2g|2g)$/.test(navigator.connection?.effectiveType||''))return;
+  const key=target.pathname+target.search;
+  if(warm?.key===key&&Date.now()-warm.at<15000)return;
+  warm?.controller.abort();
+  const controller=new AbortController();
+  const entry={key,at:Date.now(),controller,promise:null};
+  entry.promise=fetch(key,{signal:controller.signal}).then(async r=>{if(!r.ok)throw Error('HTTP '+r.status);return await r.text();}).catch(()=>null);
+  warm=entry;
+ }
+ function intent(e){const a=e.target.closest?.('a[href]');if(!a||(a.target&&a.target!=='_self'))return;try{warmArticle(new URL(a.href));}catch{}}
+ document.addEventListener('pointerdown',intent,{passive:true,capture:true});
+ document.addEventListener('focusin',intent);
+ document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse')intent(e);},{passive:true});
  history.replaceState({...history.state,ncRadio:true,scroll:scrollY},'',location.href);history.scrollRestoration='manual';
  function active(u){document.querySelectorAll('.nav a').forEach(a=>{const x=new URL(a.href);a.classList.toggle('active',x.pathname===u.pathname&&x.search===u.search);});}
- function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-tv5':(type==='live'||type==='article'?'oc-tv5':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).then(()=>{if(root.isConnected&&type==='live')void updateAds(root);}).catch(e=>console.warn('Vista NC:',e));}
+ function init(root,u,type,id,prepared=false){window.NC_ARTICLE_ID=id||'';afterPage();active(u);if(type!=='home')void updateAds(root);if(!prepared&&modules[type])void import('./'+modules[type]+'.js?v='+ (type==='home'?'oc-fast2':(type==='live'||type==='article'?'oc-fast2':'nc8'))).then(m=>{if(root.isConnected)return m.init(root,u,document.querySelector('#breaking'),id);}).then(()=>{if(root.isConnected&&type==='live')void updateAds(root);}).catch(e=>console.warn('Vista NC:',e));}
  async function go(target,{pop=false,restore=0}={}){
   const type=kind(target);if(!type)return;const id=++seq;controller?.abort();controller=new AbortController();document.querySelector('main')?.setAttribute('aria-busy','true');
-  try{const r=await fetch(target.pathname+target.search,{signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);const doc=new DOMParser().parseFromString(await r.text(),'text/html');const next=doc.querySelector('main');if(!next||!doc.querySelector('.site-header'))throw Error('Página no disponible');if(id!==seq)return;
+  try{const key=target.pathname+target.search;let html=null;
+   if(type==='article'&&warm?.key===key&&Date.now()-warm.at<15000){const entry=warm;warm=null;html=await entry.promise;if(id!==seq)return;}
+   if(html===null){const r=await fetch(key,{signal:controller.signal});if(!r.ok)throw Error('HTTP '+r.status);html=await r.text();}
+   const doc=new DOMParser().parseFromString(html,'text/html');const next=doc.querySelector('main');if(!next||!doc.querySelector('.site-header'))throw Error('Página no disponible');if(id!==seq)return;
    const root=document.importNode(next,true), sourceBreaking=doc.querySelector('#breaking');
    const breaking=sourceBreaking?document.importNode(sourceBreaking,true):null;
    // Same off-DOM preparation as Info Gran Chaco; keep radio/header mounted.
-   if(type==='home'){const home=await import('./site.js?v=oc-tv5');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
+   if(type==='home'){const home=await import('./site.js?v=oc-fast2');await home.init(root,target,breaking,articleId(doc));if(id!==seq)return;}
    if(!pop){history.replaceState({...history.state,scroll:scrollY},'',location.href);history.pushState({ncRadio:true,scroll:0},'',actual(target));}
    document.querySelector('#breaking')?.remove();if(breaking)document.querySelector('.site-header').after(breaking);
    document.querySelector('main').replaceWith(root);const foot=doc.querySelector('footer');if(foot&&document.querySelector('footer'))document.querySelector('footer').replaceWith(document.importNode(foot,true));
    document.body.dataset.page=type==='home'?'home':'';document.body.dataset.front=type==='home'?(target.searchParams.has('seccion')||target.searchParams.has('q')?'listing':'cover'):'';document.title=doc.title;current=target;
-   for(const selector of ['link[rel="canonical"]','meta[name="description"]','meta[property^="og:"]','script[type="application/ld+json"]']){document.head.querySelectorAll(selector).forEach(n=>n.remove());doc.head.querySelectorAll(selector).forEach(n=>document.head.append(document.importNode(n,true)));}
+   for(const selector of ['link[rel="canonical"]','meta[name="description"]','meta[property^="og:"]','meta[name^="twitter:"]','script[type="application/ld+json"]']){document.head.querySelectorAll(selector).forEach(n=>n.remove());doc.head.querySelectorAll(selector).forEach(n=>document.head.append(document.importNode(n,true)));}
    document.querySelectorAll('.nav-more,.nav-mobile-more').forEach(d=>d.removeAttribute('open'));window.scrollTo({top:restore,left:0,behavior:'instant'});if(target.hash){try{document.getElementById(decodeURIComponent(target.hash.slice(1)))?.scrollIntoView();}catch{}}
    delete document.body.dataset.ncQueryPending;root.ncPublishHeadlines?.();init(root,target,type,articleId(doc),type==='home');
   }catch(e){if(id!==seq||e.name==='AbortError')return;console.warn('Navegación NC:',e);location.href=actual(target);}finally{if(id===seq)document.querySelector('main')?.removeAttribute('aria-busy');}
