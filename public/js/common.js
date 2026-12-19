@@ -1,10 +1,10 @@
-import {navMarkup} from './front.mjs?v=oc-nav1';
+import {navMarkup} from './front.mjs?v=oc-menu2';
 import {mountHeaderTV,syncHeaderTV} from './header-tv.mjs?v=15';
 import {mediaUrl} from './media-url.mjs';
 import {api,escaped,user} from './api.js?v=nc8';
 import {mountRadio} from './continuous/radio.js?v=nc8-oc-tv1';
 import {mountEditorialBar,updateSocialPanel} from './editorial-bar.js?v=oc-social13';
-import {startNavigation} from './continuous/navigation.js?v=oc-historietas1';
+import {startNavigation} from './continuous/navigation.js?v=oc-menu2';
 const publicPage=!location.pathname.startsWith('/admin');
 // Los tres accesos permanecen visibles; solo se habilitan con una URL válida.
 const ncNetworks=[
@@ -42,7 +42,7 @@ async function loadPublicSettings(){try{
  updateSocialPanel(s);renderHeaderSocial(s);
  document.dispatchEvent(new CustomEvent('nc:headlines',{detail:(d.articles||[]).filter(a=>a.slug&&a.status==='published').slice(0,8).map(a=>({title:a.title,url:'/noticias/'+encodeURIComponent(a.slug)+'/'}))}));
  const nav=document.querySelector('.nav>.wrap');
- if(nav&&cats.length){const markup=navMarkup(cats);const t=document.createElement('template');t.innerHTML=markup;const current=nav.cloneNode(true);current.querySelectorAll('.active').forEach(a=>a.classList.remove('active'));current.querySelectorAll('[class=""]').forEach(a=>a.removeAttribute('class'));const next=nav.cloneNode(false);next.append(t.content.cloneNode(true));if(!current.isEqualNode(next))nav.replaceChildren(t.content);nav.querySelectorAll('a').forEach(a=>{const u=new URL(a.href);a.classList.toggle('active',u.pathname===location.pathname&&u.search===location.search)});}
+ if(nav&&cats.length){const markup=navMarkup(cats);const t=document.createElement('template');t.innerHTML=markup;const current=nav.cloneNode(true);current.querySelectorAll('.active').forEach(a=>a.classList.remove('active'));current.querySelectorAll('[class=""]').forEach(a=>a.removeAttribute('class'));const next=nav.cloneNode(false);next.append(t.content.cloneNode(true));if(!current.isEqualNode(next))nav.replaceChildren(t.content);nav.querySelectorAll('a').forEach(a=>{const u=new URL(a.href);a.classList.toggle('active',!a.hasAttribute('data-hlink')&&u.pathname===location.pathname&&u.search===location.search)});}
  // La identidad visual aprobada es fija; no hereda colores de otros diarios.
  document.documentElement.style.setProperty('--navy','#0055A4');
 }catch{}}
