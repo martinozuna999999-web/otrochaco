@@ -93,3 +93,5 @@ if(editorialUser&&['admin1','admin2','journalist'].includes(editorialUser.role))
 
 }
 if(publicPage)startNavigation(refreshEditor);else refreshEditor();
+
+if(publicPage)void import('/historietas/index.js').catch(e=>console.warn('Historietas',e));

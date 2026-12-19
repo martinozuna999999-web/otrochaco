@@ -24,13 +24,27 @@ function render(data){
  articles=(data.articles||[]).filter(a=>a.status==='published'&&(!a.expiresAt||a.permanent===true||a.permanent==='true'||Date.parse(a.expiresAt)>Date.now()));
  const s=data.settings||{},parts=frontParts(articles,data.banners,link,src,section,term);
  const directory=section==='Columnistas';
- if(directory){const profiles=data.columnists||[];parts.grid=columnistsMarkup(profiles,link,src,q.get('autor')||'',term,q.get('pagina'));parts.count=q.get('autor')?profiles.filter(p=>p.id===q.get('autor')).length:profiles.length;parts.lead='';}
+ let directoryName='';
+ if(directory){
+  const profiles=[...(data.columnists||[])],author=q.get('autor')||'';
+  const micaela={id:'micaela-sotelo',name:'Micaela Sotelo',profession:'Historietista chaqueña y docente en formación',bio:'En su primera historieta para Otro Chaco, una pregunta de la maestra cambia el rumbo de la clase. ¿Qué puede hacer distinto para que Mateo también participe?',image:''};
+  const existing=profiles.findIndex(p=>p.id===micaela.id||p.name?.trim().toLowerCase()==='micaela sotelo');
+  const profile=existing<0?micaela:{...micaela,...profiles[existing]};
+  const story={title:'Cuando cambia el aula, todos aprenden',publishedAt:'2026-12-19T18:00:00-03:00'};
+  profile.columns=[story,...(profile.columns||[]).filter(c=>c.title!==story.title)];
+  if(existing<0)profiles.push(profile);else profiles[existing]=profile;
+  const selected=author===micaela.id?profile.id:author;
+  parts.grid=columnistsMarkup(profiles,c=>c===story?'#historietas/cuando-cambia-el-aula':link(c),src,selected,term,q.get('pagina'));
+  parts.count=selected?profiles.filter(p=>p.id===selected).length:profiles.length;
+  parts.lead='';
+  directoryName=profiles.find(p=>p.id===selected)?.name;
+ }
  publishHeadlines();
  if(s.about)setText('#page-subtitle',s.about);
  if($('#breaking')){$('#breaking').hidden=!s.breakingText;setText('#breaking-text',s.breakingText||'');}
  setText('#page-title',section||(term?`Resultados de «${q.get('q')}»`:(s.heroTitle||'La actualidad del Chaco, en primer plano')));
  
- setText('#list-heading',(directory&&q.get('autor')?(data.columnists||[]).find(p=>p.id===q.get('autor'))?.name:section)|| (term?'Resultados de búsqueda':'Últimas noticias'));
+ setText('#list-heading',(directory&&q.get('autor')?directoryName:section)|| (term?'Resultados de búsqueda':'Últimas noticias'));
  setHtml('#lead-container',parts.lead);setHtml('#news-grid',parts.grid);setHtml('#policiales-grid',parts.police);
  const pg=$('#policiales-grid');if(pg){pg.hidden=!!(section||term);if(pg.previousElementSibling)pg.previousElementSibling.hidden=pg.hidden;}
  if(section){const cta=$('.newsroom-cta');if(cta){cta.href=directory?'/admin/#columnists':'/admin/#articles?category='+encodeURIComponent(section);cta.textContent=directory?'+ Crear columnista':'+ Añadir noticia en '+section;}}
