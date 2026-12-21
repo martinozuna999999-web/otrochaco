@@ -190,7 +190,27 @@ function dashboard(u){const rs=name=>rows(name);return {articles:rs('Articles').
 function checkUrl(s){const v=clip(s,1000);return /^https:\/\//i.test(v)?v:'';}
 function stripText(s){return clip(String(s||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' '),20000);}
 /** Mantiene párrafos cuando el RSS entrega contenido HTML. */
-function rssText(s){return clip(String(s||'').replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<\/p\s*>/gi,'\n\n').replace(/<br\s*\/?>/gi,'\n').replace(/<\/h[1-6]\s*>/gi,'\n\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'\"').replace(/&#39;/g,"'").replace(/[ \t]+/g,' ').replace(/\n\s*\n\s*\n+/g,'\n\n').trim(),20000);}
+function rssText(s){
+ let text=String(s||'').replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<\/(?:p|h[1-6]|div|section|article|blockquote)\s*>/gi,'\n\n').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&quot;/gi,'"').replace(/&#39;/g,"'").replace(/\r\n?/g,'\n').replace(/[ \t]+/g,' ').replace(/\n\s*\n\s*\n+/g,'\n\n').trim();
+ text=text.split(/\n\s*\n/).filter(b=>! /^(?:[-*]\s*)?Imagen\s*$/i.test(b.trim())).join('\n\n');
+ // Sheets limita a 50.000 caracteres por celda; conservar hasta 40.000 sin cortar palabras.
+ if(text.length>40000){
+  const at=text.lastIndexOf('\n\n',39500);
+  const boundary=at>0?at:text.lastIndexOf(' ',39500);
+  text=text.slice(0,boundary>0?boundary:39500).trimEnd()+'\n\nContinuá leyendo en la fuente original.';
+ }
+ return text;
+}
+function rssSubtitle(s,max){
+ const text=String(s||'').split(/\n\s*\n/).find(p=>p.trim()&&!/^#{1,6}\s/.test(p.trim()))||'';
+ const plain=text.replace(/!\[[^\]]*\]\([^)]+\)/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/\*+/g,'').replace(/\s+/g,' ').trim();
+ if(plain.length<=max)return plain;
+ const prefix=plain.slice(0,max+1);
+ const end=prefix.match(/^[\s\S]*[.!?…](?=\s|$)/);
+ if(end&&end[0].length>=60)return end[0];
+ const at=prefix.lastIndexOf(' ');
+ return (at>0?prefix.slice(0,at):prefix.slice(0,max-1)).trimEnd()+'…';
+}
 function columnistsRows(){return ss().getSheetByName('Columnists')?rows('Columnists'):[];}
 function publicColumnist(x){return {id:String(x.id),name:String(x.name||''),bio:String(x.bio||''),image:checkUrl(x.image),profession:String(x.profession||''),instagram:checkUrl(x.instagram),facebook:checkUrl(x.facebook),youtube:checkUrl(x.youtube),website:checkUrl(x.website),works:String(x.works||'[]')};}
 function columnistsDirectory(articles){
@@ -508,7 +528,7 @@ function parseFeed(url){
       if(!image&&(nm==='thumbnail'||nm==='content'||nm==='enclosure')&&(/^image\//.test(type)||nm==='thumbnail'||/\.(png|webp|jpg|jpeg)(\?|$)/i.test(attr(child,'url'))))image=attr(child,'url');
     });
     if(!image){const m=raw.match(/<img[^>]+src=["']([^"']+)["']/i);if(m)image=m[1];}
-    return {title:clip(title,220),link:checkUrl(link),summary:clip(summary,14000),image:checkUrl(image),date:value(el,'pubDate')||value(el,'published')||value(el,'updated')||'',category:classifyRSS(value(el,'category'),title)};
+    return {title:clip(title,220),link:checkUrl(link),summary,image:checkUrl(image),date:value(el,'pubDate')||value(el,'published')||value(el,'updated')||'',category:classifyRSS(value(el,'category'),title)};
   }).filter(x=>x&&x.title.length>=5).slice(0,60);
 }
 /** La categoría provista por el RSS tiene prioridad; sin coincidencia, Actualidad (portada). */
@@ -532,11 +552,11 @@ function feedPublishSelected(p,u){
     if(before.some(x=>x.sourceUrl===link)||added.some(x=>x.sourceUrl===link)){duplicates++;return;}
     const id=uid(),summary=item.summary||'Consultá la información en la fuente original.';
     const x={id,slug:(slug(item.title)||'noticia')+'-'+id.slice(0,8),title:item.title,
-      subtitle:clip(summary,320),body:summary,image:item.image,imageAlt:'',category:item.category||'Actualidad',
+      subtitle:rssSubtitle(summary,320),body:summary,image:item.image,imageAlt:'',category:item.category||'Actualidad',
       authorId:u.id,authorName:f.name,status:'published',featured:false,sourceName:f.name,
       sourceUrl:item.link,showSource:true,origin:'rss',importedAt:now,publishedAt:now,
       expiresAt:new Date(Date.now()+72*3600000).toISOString(),permanent:false,
-      createdAt:now,updatedAt:now,updatedBy:u.id,version:1,seoDescription:clip(summary,300),videoUrl:''};
+      createdAt:now,updatedAt:now,updatedBy:u.id,version:1,seoDescription:rssSubtitle(summary,300),videoUrl:''};
     put('Articles',x);added.push(x);logAudit(u,'rss_selected','article',id,f.name);
   });
   return {added:added.length,duplicates,articles:added.map(x=>({id:x.id,title:x.title,category:x.category}))};
@@ -553,7 +573,7 @@ function importFeeds(){
       for(let i=0;i<items.length&&count<Number(f.limitPerDay||2);i++){
         const item=items[i];if(art.some(x=>x.sourceUrl===item.link))continue;
         const id=uid(),now=iso(),excerpt=item.summary||'Leé la noticia completa en el medio de origen.';
-        const x={id,slug:(slug(item.title)||'noticia')+'-'+id.slice(0,8),title:item.title,subtitle:clip(excerpt,320),body:excerpt,image:item.image,imageAlt:'',category:item.category||'Actualidad',authorId:'RSS',authorName:f.name,status:'published',featured:false,sourceName:f.name,sourceUrl:item.link,showSource:true,origin:'rss',importedAt:now,publishedAt:now,expiresAt:new Date(Date.now()+72*3600000).toISOString(),permanent:false,createdAt:now,updatedAt:now,updatedBy:'RSS',version:1,seoDescription:clip(excerpt,300),videoUrl:''};
+        const x={id,slug:(slug(item.title)||'noticia')+'-'+id.slice(0,8),title:item.title,subtitle:rssSubtitle(excerpt,320),body:excerpt,image:item.image,imageAlt:'',category:item.category||'Actualidad',authorId:'RSS',authorName:f.name,status:'published',featured:false,sourceName:f.name,sourceUrl:item.link,showSource:true,origin:'rss',importedAt:now,publishedAt:now,expiresAt:new Date(Date.now()+72*3600000).toISOString(),permanent:false,createdAt:now,updatedAt:now,updatedBy:'RSS',version:1,seoDescription:rssSubtitle(excerpt,300),videoUrl:''};
         put('Articles',x);art.push(x);count++;c++;added++;
       }
       f.lastRun=iso();f.lastError='';f.lastCount=c;put('Feeds',f);results.push({name:f.name,ok:true,fetched:items.length,added:c});
